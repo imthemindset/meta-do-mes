@@ -21,3 +21,6 @@ create policy "dono altera" on public.itens for update
   using (user_id = auth.uid() and auth.jwt()->>'email' = 'netozael@gmail.com');
 create policy "dono apaga" on public.itens for delete
   using (user_id = auth.uid() and auth.jwt()->>'email' = 'netozael@gmail.com');
+
+-- Permissões da tabela para usuários logados (as regras acima ainda limitam ao seu email).
+grant select, insert, update, delete on public.itens to authenticated;

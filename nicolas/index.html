@@ -151,6 +151,12 @@ input{font:inherit;font-size:18px;width:100%;padding:10px 12px;border-radius:12p
 @keyframes cf{to{transform:translateY(105vh) rotate(720deg)}}
 @keyframes padm{from{transform:translateX(0)}to{transform:translateX(var(--pm))}}
 @keyframes zag{from{left:8%}to{left:72%}}
+.tl{position:fixed;inset:0;z-index:25;background:var(--sky);display:none;align-items:center;justify-content:center;padding:20px}
+.tl.on{display:flex}
+.tl>div{background:var(--panel);color:var(--ink);border-radius:24px;padding:20px;width:100%;max-width:380px;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.tl h2{font-size:28px;margin-bottom:4px}
+.pf{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:8px}
+.pf .av{width:56px;height:56px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-size:26px;font-weight:800;color:#1a1200}
 .sync{font-size:12px;opacity:.7;text-align:center;margin:4px 0 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -159,7 +165,7 @@ input{font:inherit;font-size:18px;width:100%;padding:10px 12px;border-radius:12p
 </head>
 <body data-t="pomar">
 <header>
-  <div class="top"><h1 id="titulo">Pomar do Nicolas</h1><div class="temas" id="temas"></div><button class="lock" id="btnPai" aria-label="Área do responsável"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button></div>
+  <div class="top"><h1 id="titulo">Pomar do Nicolas</h1><div class="temas" id="temas"></div><button class="lock" id="btnPai" aria-label="Perfil e configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
   <div class="scene" id="scene"></div>
 </header>
 <div class="hud">
@@ -176,6 +182,12 @@ input{font:inherit;font-size:18px;width:100%;padding:10px 12px;border-radius:12p
  <div class="pad" id="mgPad"></div></div>
 </div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="tl" id="tl"><div>
+ <h2 id="tlT">Entrar</h2><p class="muted">Área do responsável. Use o mesmo email e senha do app Meta do mês.</p>
+ <form id="tlF"><label>Email</label><input id="tlE" type="email" autocomplete="username"><label>Senha</label><input id="tlS" type="password" autocomplete="current-password">
+ <p class="muted" id="tlM"></p><button class="big" style="width:100%">Entrar</button></form>
+ <button class="ghost" id="tlSem" style="width:100%;margin-top:10px">Jogar sem entrar (salva só neste celular)</button>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -576,6 +588,19 @@ function vSemanas(){
 /* ---------- Modal (papai) ---------- */
 function abrir(h){$('sheet').innerHTML=h;$('modal').classList.add('on');const i=$('sheet').querySelector('input');if(i)setTimeout(()=>i.focus(),50)}
 function fechar(){$('modal').classList.remove('on')}
+function perfil(){
+ const temConta=typeof login==='function';const L=nivel();
+ abrir(`<h2>Perfil</h2>
+ <div class="pf"><div class="av">${esc(FN().slice(0,1).toUpperCase())}</div><div><b style="font-size:20px">${esc(FN())}</b><div class="muted">${S.cfg.idade?esc(S.cfg.idade)+' anos · ':''}Nível ${L} · ${titulo(L)}</div></div></div>
+ <div class="mov"><span>Responsável</span><b>${esc(S.cfg.resp||'não preenchido')}</b></div>
+ <div class="mov"><span>Conta</span><b>${temConta?(sessao?esc(sessao.user.email):'não conectada'):'conta do Claude'}</b></div>
+ <p class="muted">${temConta?(sessao?'O jogo está sincronizado entre os celulares.':'O jogo está salvo só neste celular.'):'O jogo sincroniza pela sua conta do Claude.'}</p>
+ <div class="row" style="margin-top:8px"><button class="big" id="pfResp">Área do responsável</button>${temConta?(sessao?'<button class="ghost" id="pfSair">Sair</button>':'<button class="ghost" id="pfEntrar">Entrar</button>'):''}</div>
+ <button class="ghost" id="pfX" style="width:100%;margin-top:10px">Fechar</button>`);
+ $('pfX').onclick=fechar;$('pfResp').onclick=()=>pedirPin(painel);
+ if($('pfEntrar'))$('pfEntrar').onclick=()=>{fechar();login()};
+ if($('pfSair'))$('pfSair').onclick=()=>{fechar();sair()};
+}
 function pedirPin(cb){
  if(Date.now()<paiAte){cb();return}
  let d='';
@@ -621,8 +646,8 @@ function painel(){
   if($('cC').value&&so($('cC').value).length<10){$('cErr').textContent='Celular incompleto. Coloque o DDD.';return}
   S.cfg={resp:$('cR').value.trim().slice(0,60),email:em.slice(0,80),cel:$('cC').value.trim(),cpf,filho:$('cF').value.trim().slice(0,30)||'Nicolas',idade:id>0&&id<19?id:8};
   $('cErr').textContent='';salvar();render();toast('Cadastro salvo!')};
- if($('pEntrar'))$('pEntrar').onclick=()=>login();
- if($('pSair'))$('pSair').onclick=()=>db.auth.signOut().then(()=>{sessao=null;carregado=false;fechar();render();toast('Saiu da conta')});
+ if($('pEntrar'))$('pEntrar').onclick=()=>{fechar();login()};
+ if($('pSair'))$('pSair').onclick=()=>{fechar();sair()};
  $('mAdd').onclick=()=>{ler();ms.push({id:'m'+Date.now().toString(36),nome:'',preco:100,feita:''});painel();const k=ms.length-1;setTimeout(()=>$('mN'+k)&&$('mN'+k).focus(),60)};
  $('sheet').querySelectorAll('[data-mdel]').forEach(b=>b.onclick=e=>{e.stopPropagation();ler();ms.splice(+b.dataset.mdel,1);painel()});
  $('mSave').onclick=()=>{ler();S.metas=ms.filter(m=>m.feita||(m.nome&&m.preco>0));rascunho=null;salvar();render();toast('Metas salvas!');painel()};
@@ -791,7 +816,7 @@ document.addEventListener('click',e=>{
  if(e.target===$('modal')){fechar();return}
  if(d.tema){S.tema=d.tema;conta=null;salvar();render();return}
  if(d.mn||d.pn||d.mdel!=null||d.pf)return;
- if(b.id==='btnPai'){pedirPin(painel);return}
+ if(b.id==='btnPai'){perfil();return}
  if(d.act==='desafio'){mgAbrir();return}
  if(d.act==='painel'){pedirPin(painel);return}
  if(d.aba){aba=d.aba;render();window.scrollTo(0,0);return}
@@ -804,7 +829,7 @@ document.addEventListener('click',e=>{
   render();return}
  const a=d.act;
  if(a==='entrar'){login();return}
- if(a==='sair'){db.auth.signOut().then(()=>{sessao=null;carregado=false;render()});return}
+ if(a==='sair'){sair();return}
  if(a==='prox'){novaConta();render();return}
  if(a==='dia'){terminarDia();return}
  if(a==='tentSim'){if(S.moedas<S.tentacao.p){toast('Você não tem moedas suficientes');return}S.moedas-=S.tentacao.p;logar('Comprou '+S.tentacao.n);S.tentacao=null;salvar();render();return}
@@ -841,17 +866,19 @@ async function puxar(){
 async function iniciarNuvem(){
  if(!db)return;
  const{data}=await db.auth.getSession();sessao=data&&data.session;render();
- if(sessao)puxar();
+ if(sessao)puxar();else{let sem=null;try{sem=localStorage.getItem('pomarSemConta')}catch(e){}if(sem!=='1')login()}
 }
 function login(){
  if(!db){toast('Sem conexão com a nuvem');return}
- abrir(`<h2>Entrar para sincronizar</h2><p class="muted">Use o mesmo email e senha do app Meta do mês.</p><form id="fL"><label>Email</label><input id="lE" type="email" autocomplete="username" value="${esc(C.ALLOWED_EMAIL||'')}"><label>Senha</label><input id="lS" type="password" autocomplete="current-password"><p class="muted" id="lM"></p><div class="row"><button class="big">Entrar</button><button class="ghost" type="button" id="lX">Cancelar</button></div></form>`);
- $('lX').onclick=fechar;
- $('fL').onsubmit=async e=>{e.preventDefault();$('lM').textContent='Entrando…';
-  const{data,error}=await db.auth.signInWithPassword({email:$('lE').value.trim().toLowerCase(),password:$('lS').value});
-  if(error){$('lM').textContent=/invalid/i.test(error.message)?'Email ou senha incorretos.':'Erro: '+error.message;return}
-  sessao=data.session;fechar();render();puxar();toast('Pronto! Agora sincroniza entre celulares.')};
+ $('tlE').value=S.cfg.email||C.ALLOWED_EMAIL||'';$('tlS').value='';$('tlM').textContent='';$('tl').classList.add('on');
 }
+$('tlSem').onclick=()=>{try{localStorage.setItem('pomarSemConta','1')}catch(e){}$('tl').classList.remove('on')};
+$('tlF').onsubmit=async e=>{e.preventDefault();$('tlM').textContent='Entrando…';
+ const{data,error}=await db.auth.signInWithPassword({email:$('tlE').value.trim().toLowerCase(),password:$('tlS').value});
+ if(error){$('tlM').textContent=/invalid/i.test(error.message)?'Email ou senha incorretos.':'Erro: '+error.message;return}
+ try{localStorage.removeItem('pomarSemConta')}catch(e){}
+ sessao=data.session;carregado=false;$('tl').classList.remove('on');render();puxar();toast('Pronto! Agora sincroniza entre celulares.')};
+async function sair(){try{await db.auth.signOut()}catch(e){}sessao=null;carregado=false;paiAte=0;try{localStorage.removeItem('pomarSemConta')}catch(e){}render();login()}
 setInterval(puxar,20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)puxar()});
 iniciarNuvem();

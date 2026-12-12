@@ -72,8 +72,8 @@ form.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;g
 <div class="band" id="login" hidden>
   <div class="card" style="max-width:460px;margin:8vh auto">
     <h1 style="margin-bottom:12px">Meta do mês</h1>
-    <p class="k">Entre com seu email. Você recebe um link de acesso, sem senha.</p>
-    <form id="flogin" class="setmeta"><label for="lemail">Email</label><input id="lemail" type="email" autocomplete="email" required placeholder="voce@email.com"><button class="go">Enviar link de acesso</button></form>
+    <p class="k">Entre com seu email e senha.</p>
+    <form id="flogin" class="setmeta"><label for="lemail">Email</label><input id="lemail" type="email" autocomplete="username" required placeholder="voce@email.com"><label for="lsenha">Senha</label><input id="lsenha" type="password" autocomplete="current-password" required><button class="go">Entrar</button></form>
     <p class="note" id="lmsg" role="status"></p>
   </div>
 </div>
@@ -142,8 +142,11 @@ $('#flogin').addEventListener('submit',async e=>{
   e.preventDefault();e.stopPropagation();
   const email=$('#lemail').value.trim().toLowerCase();
   if(C.ALLOWED_EMAIL&&email!==C.ALLOWED_EMAIL.toLowerCase())return telaLogin('Este email não tem acesso.');
-  $('#lmsg').textContent='Enviando…';
-  const{error}=await sb.auth.signInWithOtp({email,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
+  $('#lmsg').textContent='Entrando…';
+  const{error}=await sb.auth.signInWithPassword({email,password:$('#lsenha').value});
+  if(error){$('#lmsg').textContent=/invalid/i.test(error.message)?'Email ou senha incorretos.':'Erro: '+error.message;return}
+  $('#lmsg').textContent='';iniciar();
+});
   $('#lmsg').textContent=error?'Erro: '+error.message:'Pronto! Abra o link que chegou no seu email neste aparelho.';
 });
 sb&&sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'&&!pronto)iniciar()});

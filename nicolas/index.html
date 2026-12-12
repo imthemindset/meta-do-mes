@@ -891,8 +891,8 @@ let tlModo='entrar';
 function login(){if(!db){toast('Sem conexão com a nuvem');return}tlTela('entrar');$('tl').classList.add('on')}
 function tlTela(m,msg){
  const em=m==='criar'?'':esc(($('tlE')&&tlModo!=='criar'&&$('tlE').value)||S.cfg.email||C.ALLOWED_EMAIL||'');tlModo=m;
- const T2={entrar:['Entrar','Entre com seu email e senha de responsável.','Entrar'],criar:['Criar conta','Cada conta é de uma família e não mexe nas outras. Preencha os dados e crie a senha (pelo menos 6 caracteres).','Criar conta'],esqueci:['Esqueci a senha','Mandamos um link para o seu email para criar uma senha nova.','Enviar link'],nova:['Nova senha','Digite a senha nova do responsável.','Salvar senha']}[m];
- $('tlBox').innerHTML=`<h2>${T2[0]}</h2><p class="muted">${T2[1]}</p><form id="tlF">
+ const T2={entrar:['Entrar','Entre com seu email e senha de responsável.','Entrar'],criar:['Criar conta','','Criar conta'],esqueci:['Esqueci a senha','Mandamos um link para o seu email para criar uma senha nova.','Enviar link'],nova:['Nova senha','Digite a senha nova do responsável.','Salvar senha']}[m];
+ $('tlBox').innerHTML=`<h2>${T2[0]}</h2>${T2[1]?`<p class="muted">${T2[1]}</p>`:''}<form id="tlF">
  ${m==='criar'?`<h3 style="margin-top:8px">Responsável</h3><label>Nome completo</label><input id="suR" autocomplete="name" autocapitalize="words" autocorrect="off" spellcheck="false">`:''}
  ${m!=='nova'?`<label>Email</label><input id="tlE" type="email" autocomplete="username" value="${em}">`:''}
  ${m==='criar'?`<label>Celular</label><input id="suC" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 91234-5678">
@@ -901,7 +901,7 @@ function tlTela(m,msg){
  <h3 style="margin-top:12px">Filho(a)</h3><label>Nome</label><input id="suF" autocapitalize="words" autocorrect="off" spellcheck="false">
  <label>Data de nascimento</label><input id="suN" type="date" max="${hoje()}">
  <h3 style="margin-top:12px">Senha</h3>`:''}
- ${m!=='esqueci'?`<label>Senha</label><input id="tlS" type="password" autocomplete="${m==='entrar'?'current-password':'new-password'}">`:''}
+ ${m!=='esqueci'?`<label>Senha</label><input id="tlS" type="password" autocomplete="${m==='entrar'?'current-password':'new-password'}" ${m==='criar'?'placeholder="Pelo menos 6 caracteres"':''}>`:''}
  ${m==='criar'||m==='nova'?`<label>Repita a senha</label><input id="tlS2" type="password" autocomplete="new-password">`:''}
  <p class="muted" id="tlM">${esc(msg||'')}</p><button class="big" style="width:100%">${T2[2]}</button></form>
  <div class="row" style="justify-content:center;margin-top:10px">${m==='entrar'?`<button class="ghost" data-tl="criar">Criar conta</button><button class="ghost" data-tl="esqueci">Esqueci a senha</button>`:m==='nova'?'':`<button class="ghost" data-tl="entrar">Voltar para entrar</button>`}</div>`;

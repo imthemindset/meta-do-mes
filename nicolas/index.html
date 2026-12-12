@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Pomar do Nicolas</title>
+<meta name="description" content="Jogo infantil de educação financeira em português: a criança resolve continhas numa barraquinha para ganhar moedas e decide entre gastar, guardar no cofrinho ou investir. Os investimentos crescem com juros compostos, com dicas no estilo Warren Buffett. Tem três temas (pomar, futebol e espaço) e um modo para os pais anotarem a mesada de verdade.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:17px/1.4 "Baloo 2",system-ui,sans-serif;overflow-x:clip;background:var(--bg);color:var(--ink);min-height:100vh;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body[data-t=pomar]{--sky:#9fdcff;--sky2:#d8f2ff;--ground:#4fae3b;--bg:#eaf7e2;--ink:#1c2a17;--panel:#fff;--line:#cfe5c4;--acc:#ff8a00;--acc2:#e0453a;--deep:#2e7a23;--soft:#f3fbee}
+body[data-t=futebol]{--sky:#1f9a4a;--sky2:#41b866;--ground:#167a39;--bg:#e8f5ec;--ink:#0f2216;--panel:#fff;--line:#c8e3d1;--acc:#ffc400;--acc2:#1c4fd8;--deep:#0d5a2a;--soft:#f1faf4}
+body[data-t=espaco]{--sky:#0b1440;--sky2:#1b2a6e;--ground:#5a4fa8;--bg:#0f1838;--ink:#eef1ff;--panel:#19245a;--line:#2d3b80;--acc:#ff7a3d;--acc2:#38d6ff;--deep:#8fa2ff;--soft:#141f4d}
+button{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:16px;min-height:44px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.05}
+header{background:linear-gradient(var(--sky),var(--sky2));padding:calc(10px + env(safe-area-inset-top)) 14px 0;position:relative;overflow:hidden}
+.top{display:flex;align-items:center;gap:8px;position:relative;z-index:2}
+.top h1{font-size:26px;font-weight:800;flex:1;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.temas{display:flex;gap:4px;background:rgba(0,0,0,.18);padding:4px;border-radius:14px}
+.temas button{min-height:36px;min-width:40px;padding:0 6px;background:transparent;border-radius:10px;display:grid;place-items:center}
+.temas button[aria-pressed=true]{background:#fff}
+.temas svg{width:26px;height:26px}
+.scene{height:132px;position:relative;margin:0 -14px}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.hud{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:-20px 12px 0;position:relative;z-index:3}
+.hud div{background:var(--panel);border-radius:16px;padding:6px 8px;text-align:center;box-shadow:0 3px 0 var(--line)}
+.hud b{display:block;font-size:22px;line-height:1.1}
+.hud small{font-size:13px;opacity:.75}
+main{padding:12px;max-width:640px;margin:0 auto}
+.card{background:var(--panel);border-radius:20px;padding:14px;margin-bottom:12px;box-shadow:0 4px 0 var(--line)}
+.card h2{font-size:22px;margin-bottom:6px}
+.muted{opacity:.75;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.big{background:var(--acc);color:#1a1200;font-weight:800;font-size:19px;padding:8px 16px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.big:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.big:disabled{opacity:.45}
+.ghost{background:var(--soft);border:2px solid var(--line);padding:6px 14px;font-weight:700}
+.q{font-size:21px;font-weight:700;line-height:1.25}
+.ans{font-size:40px;font-weight:800;text-align:center;background:var(--soft);border-radius:16px;margin:10px 0;min-height:60px;border:3px dashed var(--line)}
+.pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pad button{font-size:26px;font-weight:800;background:var(--soft);border:2px solid var(--line);min-height:52px}
+.pad .ok{background:var(--acc);color:#1a1200;border-color:transparent}
+.fb{border-radius:16px;padding:10px 12px;margin-top:10px;font-weight:600}
+.fb.good{background:#d8f8cf;color:#174d0c}
+.fb.bad{background:#ffe1dc;color:#6b1309}
+.bar{height:16px;background:var(--soft);border-radius:10px;overflow:hidden;border:2px solid var(--line)}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:8px;transition:width .4s}
+.inv{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center;padding:10px 0;border-top:2px dashed var(--line)}
+.inv:first-of-type{border-top:0}
+.inv svg{width:64px;height:64px}
+.inv h3{font-size:19px}
+.up{color:#1e8a12;font-weight:800}.down{color:#d0331f;font-weight:800}
+body[data-t=espaco] .up{color:#6dff8e}body[data-t=espaco] .down{color:#ff8f7d}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;text-align:left;background:var(--soft);border:2px solid var(--line);padding:8px 10px}
+.opt svg{width:56px;height:56px}
+.opt b{font-size:18px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chips button{background:var(--soft);border:2px solid var(--line);padding:2px 12px;min-height:40px;font-weight:700}
+.chips button[aria-pressed=true]{background:var(--acc);border-color:transparent;color:#1a1200}
+.coruja{display:grid;grid-template-columns:58px minmax(0,1fr);gap:10px;align-items:center}
+.coruja svg{width:58px;height:58px}
+.coruja p{margin:0;font-weight:600}
+.shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.shop button{background:var(--soft);border:2px solid var(--line);padding:8px;display:grid;justify-items:center;gap:2px;font-weight:700}
+.shop svg{width:48px;height:48px}
+.shop .own{border-color:var(--acc)}
+.badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.badge{background:var(--soft);border-radius:14px;padding:8px;font-size:15px;opacity:.5;border:2px solid var(--line)}
+.badge.on{opacity:1;border-color:var(--acc)}
+.badge b{display:block;font-size:16px}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--panel);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px 6px calc(6px + env(safe-area-inset-bottom));box-shadow:0 -3px 0 var(--line);z-index:10}
+nav button{background:transparent;display:grid;justify-items:center;font-size:13px;font-weight:700;padding:2px 0;min-height:56px;border-radius:12px}
+nav svg{width:28px;height:28px}
+nav button[aria-current=page]{background:var(--soft);color:var(--deep)}
+.mov{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line);font-size:15px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:20;padding:12px}
+.modal.on{display:flex}
+.sheet{background:var(--panel);color:var(--ink);border-radius:22px;padding:16px;width:100%;max-width:520px;max-height:85vh;overflow:auto}
+.sheet h2{font-size:24px;margin-bottom:8px}
+label{display:block;font-weight:700;margin:8px 0 4px}
+input{font:inherit;font-size:18px;width:100%;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--soft);color:var(--ink)}
+.toast{position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));background:#fff;color:#1c1c1c;border-radius:16px;padding:10px 14px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.25);z-index:30;transform:translateY(-140%);transition:transform .3s;text-align:center}
+.toast.on{transform:none}
+.vz{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:flex-end;justify-content:center;background:var(--soft);border-radius:16px;padding:10px 6px;margin:8px 0}
+.tk{display:grid;justify-items:center;font-weight:800;font-size:14px;line-height:1.1}
+.tk svg{width:40px;height:40px}
+.tk.sm svg{width:30px;height:30px}
+.tk .tag{background:var(--acc);color:#1a1200;border-radius:8px;padding:0 6px;margin-top:2px}
+.box{border:2px solid var(--line);border-radius:10px;padding:4px 6px;display:grid;justify-items:center;font-weight:800;font-size:14px}
+.box svg{width:26px;height:26px}
+.op{font-size:28px;font-weight:800;align-self:center;padding:0 2px}
+.qm{width:40px;height:40px;border:3px dashed var(--acc);border-radius:10px;display:grid;place-items:center;font-size:24px;font-weight:800;align-self:center}
+.mini{background:transparent;border:2px solid var(--line);font-size:14px;min-height:34px;padding:0 10px;border-radius:12px;font-weight:700}
+.sync{font-size:12px;opacity:.7;text-align:center;margin:4px 0 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script src="../config.js"></script>
+</head>
+<body data-t="pomar">
+<header>
+  <div class="top"><h1 id="titulo">Pomar do Nicolas</h1><div class="temas" id="temas"></div></div>
+  <div class="scene" id="scene"></div>
+</header>
+<div class="hud">
+  <div><b id="hMoedas">0</b><small>moedas</small></div>
+  <div><b id="hInv">0</b><small id="hInvL">plantado</small></div>
+  <div><b id="hDia">1</b><small>dia</small></div>
+</div>
+<main id="main"><div class="card"><p>Carregando o jogo…</p></div></main>
+<nav id="nav"></nav>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const fmt=n=>Math.round(n).toLocaleString('pt-BR');
+const brl=n=>'R$ '+Number(n||0).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const VENDAS_DIA=3;
+const semK=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const dm=k=>k.split('-').reverse().slice(0,2).join('/');
+
+/* ---------- Temas ---------- */
+const T={
+ pomar:{nome:'Pomar do Nicolas',loja:'barraca de sucos',prod:[['um suco de laranja','sucos de laranja'],['uma limonada','limonadas'],['uma maçã do amor','maçãs do amor'],['uma salada de frutas','saladas de frutas'],['um picolé de uva','picolés de uva']],plantar:'Plantar',plantado:'plantado',colher:'Colher',
+  inv:{seg:{n:'Laranjeira',d:'Cresce devagar, mas cresce todo dia. Nunca perde.'},med:{n:'Macieira',d:'Às vezes dá muitas maçãs, às vezes poucas. Na média cresce bem.'},arr:{n:'Coqueiro exótico',d:'Pode dar um monte de coco ou murchar. Ninguém sabe.'}},
+  obra:'sítio',pecas:['Cerca','Poço','Paredes do celeiro','Telhado do celeiro','Porta do celeiro','Torre do moinho','Pás do moinho','Jardim de flores'],
+  temp:'Uma tempestade passou pelo pomar!',
+  loja2:[['chapeu','Chapéu de palha',20],['regador','Regador dourado',45],['cachorro','Cachorro do sítio',90],['balanco','Balanço na árvore',150],['casa','Casa na árvore',300],['trator','Trator',500]]},
+ futebol:{nome:'Clube do Nicolas',loja:'lojinha do estádio',prod:[['uma figurinha','figurinhas'],['uma pipoca','pipocas'],['uma camisa','camisas'],['uma bola','bolas'],['um ingresso','ingressos']],plantar:'Investir',plantado:'investido',colher:'Vender',
+  inv:{seg:{n:'Escolinha de futebol',d:'Sempre tem aluno. Ganha pouquinho, todo dia.'},med:{n:'Loja de camisas',d:'Vende mais quando o time ganha. Na média vai bem.'},arr:{n:'Jogador novato',d:'Pode virar craque ou se machucar. É sorte.'}},
+  obra:'estádio',pecas:['Gramado','Traves','Arquibancada da esquerda','Arquibancada da direita','Refletores','Placar','Torcida','Bandeira do campeão'],
+  temp:'O time perdeu a final e todo mundo ficou triste!',
+  loja2:[['chapeu','Boné do time',20],['regador','Garrafinha do time',45],['cachorro','Mascote',90],['balanco','Trave no quintal',150],['casa','Camarote',300],['trator','Ônibus do time',500]]},
+ espaco:{nome:'Base Espacial do Nicolas',loja:'lanchonete espacial',prod:[['uma pedra lunar','pedras lunares'],['um suco de cometa','sucos de cometa'],['um sorvete de astronauta','sorvetes de astronauta'],['um mapa estelar','mapas estelares'],['um foguetinho','foguetinhos']],plantar:'Lançar',plantado:'em órbita',colher:'Trazer de volta',
+  inv:{seg:{n:'Satélite',d:'Fica rodando a Terra e rende um pouquinho todo dia.'},med:{n:'Estação lunar',d:'Às vezes descobre minerais, às vezes não. Na média cresce.'},arr:{n:'Foguete experimental',d:'Pode achar um tesouro ou explodir. Muito arriscado.'}},
+  obra:'foguete',pecas:['Plataforma','Torre de lançamento','Motor','Corpo do foguete','Janela','Asas','Bico','Fogo! Pronto para decolar'],
+  temp:'Uma chuva de meteoros atingiu a base!',
+  loja2:[['chapeu','Disco voador',20],['regador','Telescópio',45],['cachorro','Cachorro astronauta',90],['balanco','Jetpack',150],['casa','Casa em Marte',300],['trator','Jipe lunar',500]]}
+};
+const REND={seg:{min:2,max:2,temp:0},med:{min:-3,max:9,temp:-8},arr:{min:-18,max:22,temp:-30}};
+const NOMES=['Ana','Pedro','Lia','Davi','Bia','Theo','Malu','João','Sofia','Caio','Vovó Rosa','Tio Beto'];
+const DICAS=[
+ 'Um grande investidor chamado Warren Buffett dizia: Regra nº 1, não perca dinheiro. Regra nº 2, nunca esqueça a regra nº 1.',
+ 'Buffett dizia que alguém está sentado na sombra hoje porque alguém plantou uma árvore há muito tempo.',
+ 'Invista no que você entende. Se não sabe explicar, não coloque seu dinheiro.',
+ 'Preço é o que você paga. Valor é o que você leva.',
+ 'Guarde primeiro e gaste o que sobrar. Não o contrário!',
+ 'Juros sobre juros: o dinheiro que cresce também começa a crescer.',
+ 'Quando todo mundo fica com medo, fique calmo. Coisas boas voltam a crescer.',
+ 'Paciência! Quem colhe cedo demais ganha menos.',
+ 'Não coloque todos os ovos na mesma cesta. Ter coisas diferentes protege você.',
+ 'Antes de comprar algo, pergunte: eu preciso ou só quero agora?'
+];
+const CONQ=[
+ ['venda1','Primeira venda','Acertou a primeira conta'],
+ ['ac10','Calculista','10 contas certas'],
+ ['ac50','Mestre das contas','50 contas certas'],
+ ['seq5','Sequência de 5','5 acertos seguidos'],
+ ['inv1','Primeiro investimento','Investiu pela primeira vez'],
+ ['div','Cestas diferentes','Teve os 3 tipos ao mesmo tempo'],
+ ['pac','Paciência de ouro','Segurou um investimento por 10 dias'],
+ ['lucro100','Lucro de 100','Ganhou 100 moedas com investimentos'],
+ ['resistiu','Resisti!','Disse não para uma tentação'],
+ ['calmo','Calma na tempestade','Não perdeu nada na tempestade'],
+ ['sonho','Sonho realizado','Juntou para o sonho'],
+ ['dia10','10 dias de jogo','Chegou ao dia 10']
+];
+
+/* ---------- Desenhos ---------- */
+const PI={
+ pomar:['<path d="M12 10h16l-2 26H14z" fill="#fff" stroke="#999" stroke-width="2"/><path d="M13 16h14l-1.6 19H14.6z" fill="#ff9800"/><path d="M24 4l-4 14" stroke="#e0453a" stroke-width="2"/>',
+  '<path d="M12 10h16l-2 26H14z" fill="#fff" stroke="#999" stroke-width="2"/><path d="M13 16h14l-1.6 19H14.6z" fill="#ffe14d"/><circle cx="28" cy="12" r="6" fill="#9be15d" stroke="#4c9a2a" stroke-width="2"/>',
+  '<path d="M20 4v14" stroke="#c49a6c" stroke-width="3"/><circle cx="20" cy="26" r="12" fill="#e0352b"/><ellipse cx="15" cy="22" rx="3" ry="4" fill="#fff" opacity=".5"/>',
+  '<path d="M4 20h32a16 14 0 0 1-32 0z" fill="#ffffff" stroke="#999" stroke-width="2"/><circle cx="12" cy="17" r="4" fill="#e0352b"/><circle cx="20" cy="15" r="4" fill="#ff9800"/><circle cx="28" cy="17" r="4" fill="#9be15d"/><circle cx="16" cy="19" r="3" fill="#7b3fa0"/>',
+  '<rect x="12" y="4" width="16" height="24" rx="7" fill="#7b3fa0"/><rect x="18" y="26" width="4" height="12" rx="2" fill="#c49a6c"/>'],
+ futebol:['<rect x="8" y="4" width="24" height="32" rx="3" fill="#fff" stroke="#1c4fd8" stroke-width="3"/><path d="M20 12l2.4 5 5.4.6-4 3.6 1.2 5.3-5-2.8-5 2.8 1.2-5.3-4-3.6 5.4-.6z" fill="#ffc400"/>',
+  '<circle cx="14" cy="12" r="5" fill="#fff8d6"/><circle cx="22" cy="9" r="5" fill="#fff8d6"/><circle cx="28" cy="13" r="5" fill="#fff8d6"/><path d="M9 14h22l-3 23H12z" fill="#fff"/><path d="M14 14l1 23M20 14v23M26 14l-1 23" stroke="#e0453a" stroke-width="3"/>',
+  '<path d="M12 6l-9 7 4 6 5-3v20h16V16l5 3 4-6-9-7c-2 3-5 4-8 4s-6-1-8-4z" fill="#ffc400" stroke="#0d5a2a" stroke-width="2"/>',
+  '<circle cx="20" cy="20" r="16" fill="#fff" stroke="#222" stroke-width="2"/><path d="M20 13l6 4-2 7h-8l-2-7z" fill="#222"/>',
+  '<path d="M4 12h32v6a3 3 0 0 0 0 6v6H4v-6a3 3 0 0 0 0-6z" fill="#ff7a3d"/><path d="M26 12v18" stroke="#fff" stroke-dasharray="3 2" stroke-width="2"/>'],
+ espaco:['<path d="M6 28l4-12 10-6 12 4 4 12-8 8H12z" fill="#a8acbd" stroke="#6c7088" stroke-width="2"/><circle cx="16" cy="22" r="3" fill="#6c7088"/><circle cx="26" cy="27" r="2" fill="#6c7088"/>',
+  '<path d="M12 10h16l-2 26H14z" fill="#fff" stroke="#999" stroke-width="2"/><path d="M13 16h14l-1.6 19H14.6z" fill="#38d6ff"/><path d="M30 6l2 3 3 1-3 1-2 3-1-3-3-1 3-1z" fill="#ffc400"/>',
+  '<path d="M12 18l8 20 8-20z" fill="#d9a35b"/><circle cx="20" cy="14" r="9" fill="#ff9ed2"/><circle cx="16" cy="9" r="4" fill="#b7f0ff"/>',
+  '<rect x="5" y="8" width="30" height="24" rx="3" fill="#1b2a6e" stroke="#c9d3ff" stroke-width="2"/><circle cx="12" cy="15" r="2" fill="#ffc400"/><circle cx="22" cy="22" r="2" fill="#ffc400"/><circle cx="29" cy="13" r="2" fill="#ffc400"/><path d="M12 15l10 7 7-9" stroke="#c9d3ff" fill="none"/>',
+  '<path d="M20 3c7 6 8 16 7 25H13c-1-9 0-19 7-25z" fill="#eef1ff" stroke="#6c7088"/><circle cx="20" cy="15" r="3.5" fill="#38d6ff"/><path d="M13 22l-6 9h6zM27 22l6 9h-6z" fill="#ff7a3d"/><path d="M16 30h8l-4 8z" fill="#ffc400"/>']
+};
+const pIcon=(t,i)=>`<svg viewBox="0 0 40 40">${PI[t][i]}</svg>`;
+const coin=v=>`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" fill="#ffc93c" stroke="#d49a00" stroke-width="3"/><text x="20" y="${String(v).length>2?25:26}" text-anchor="middle" font-size="${String(v).length>2?13:16}" font-weight="800" fill="#7a5200" font-family="sans-serif">${v}</text></svg>`;
+const kid=`<svg viewBox="0 0 40 40"><circle cx="20" cy="13" r="8" fill="#f2c39b"/><path d="M8 38c0-10 5-15 12-15s12 5 12 15z" fill="#38a1ff"/><circle cx="17" cy="12" r="1.3" fill="#222"/><circle cx="23" cy="12" r="1.3" fill="#222"/><path d="M17 16q3 2 6 0" stroke="#222" fill="none"/></svg>`;
+function obra(t,st){
+ const P={pomar:[
+  '<g stroke="#8b5a2b" stroke-width="3"><path d="M226 86h128M226 79h128"/>'+[0,1,2,3,4,5,6,7,8,9,10].map(i=>`<path d="M${228+i*12} 74v17"/>`).join('')+'</g>',
+  '<rect x="232" y="64" width="18" height="16" fill="#9aa3ad" stroke="#6c7088"/><path d="M234 56v8M248 56v8" stroke="#7a4a21" stroke-width="2"/><path d="M229 57h24l-12-9z" fill="#c0392b"/>',
+  '<rect x="262" y="48" width="46" height="40" fill="#d64541"/>',
+  '<path d="M257 50l28-24 28 24z" fill="#7a2a1a"/>',
+  '<rect x="276" y="64" width="18" height="24" fill="#fff"/><path d="M276 64l18 24M294 64l-18 24" stroke="#d64541" stroke-width="2"/>',
+  '<path d="M322 88l5-42h8l5 42z" fill="#f4f4f4" stroke="#999"/>',
+  '<g stroke="#7a4a21" stroke-width="4" stroke-linecap="round"><path d="M317 31L345 59M345 31L317 59"/></g><circle cx="331" cy="45" r="3.5" fill="#333"/>',
+  [0,1,2,3,4,5,6,7].map(i=>`<circle cx="${236+i*15}" cy="${93+(i%2)*3}" r="3.5" fill="${['#ff5c8a','#ffc400','#fff','#a66bff'][i%4]}"/>`).join('')],
+ futebol:[
+  '<rect x="238" y="62" width="104" height="28" fill="#34c060" stroke="#fff" stroke-width="2"/><path d="M290 62v28" stroke="#fff" stroke-width="2"/><circle cx="290" cy="76" r="6" fill="none" stroke="#fff" stroke-width="2"/>',
+  '<path d="M238 69h-7v14h7M342 69h7v14h-7" stroke="#fff" stroke-width="2.5" fill="none"/>',
+  '<path d="M230 60l12-24h44v24z" fill="#9aa3ad"/><path d="M236 48h50M233 54h53" stroke="#6c7088"/>',
+  '<path d="M294 60V36h44l12 24z" fill="#9aa3ad"/><path d="M294 48h50M294 54h53" stroke="#6c7088"/>',
+  '<path d="M228 60V14M352 60V14" stroke="#ddd" stroke-width="3"/><rect x="221" y="8" width="14" height="8" rx="2" fill="#fffbe0"/><rect x="345" y="8" width="14" height="8" rx="2" fill="#fffbe0"/>',
+  '<rect x="272" y="16" width="36" height="16" rx="3" fill="#111" stroke="#ffc400"/><text x="290" y="28.5" text-anchor="middle" font-size="11" font-weight="800" fill="#ffc400" font-family="sans-serif">3 x 1</text>',
+  [...Array(18)].map((_,i)=>`<circle cx="${(i<9?242+i*5:300+(i-9)*5)}" cy="${42+(i%3)*5}" r="2.2" fill="${['#ffc400','#e0453a','#fff','#1c4fd8'][i%4]}"/>`).join(''),
+  '<path d="M318 32V4" stroke="#fff" stroke-width="2"/><path d="M318 4h18l-5 5 5 5h-18z" fill="#ffc400"/>'],
+ espaco:[
+  '<rect x="266" y="86" width="64" height="6" rx="2" fill="#8a8fa8"/>',
+  '<path d="M322 86V24M334 86V24" stroke="#c9d3ff" stroke-width="2"/>'+[0,1,2,3,4,5].map(i=>`<path d="M322 ${30+i*10}l12 8M334 ${30+i*10}l-12 8" stroke="#c9d3ff"/>`).join(''),
+  '<path d="M292 86l3-9h14l3 9z" fill="#6c7088"/>',
+  '<rect x="292" y="40" width="20" height="38" rx="4" fill="#eef1ff"/>',
+  '<circle cx="302" cy="52" r="5" fill="#38d6ff" stroke="#1b2a6e" stroke-width="2"/>',
+  '<path d="M292 62l-11 18h11zM312 62l11 18h-11z" fill="#ff7a3d"/>',
+  '<path d="M292 41l10-18 10 18z" fill="#e0453a"/>',
+  '<path d="M294 87l8 18 8-18z" fill="#ffc400"/><path d="M298 87l4 10 4-10z" fill="#ff7a3d"/>']};
+ return P[t].slice(0,st).join('');
+}
+const stage=()=>S.acertos>0&&S.acertos%40===0?8:Math.floor((S.acertos%40)/5);
+function spr(t,k){
+ const v='viewBox="0 0 64 64"';
+ if(t==='pomar'){
+  if(k==='seg')return `<svg ${v}><rect x="28" y="36" width="8" height="24" rx="3" fill="#8b5a2b"/><circle cx="32" cy="26" r="20" fill="#3fa535"/><circle cx="24" cy="22" r="4" fill="#ff9800"/><circle cx="38" cy="18" r="4" fill="#ff9800"/><circle cx="40" cy="32" r="4" fill="#ff9800"/><circle cx="26" cy="34" r="4" fill="#ff9800"/></svg>`;
+  if(k==='med')return `<svg ${v}><rect x="28" y="36" width="8" height="24" rx="3" fill="#7a4a21"/><ellipse cx="32" cy="26" rx="23" ry="19" fill="#2f8f2b"/><circle cx="20" cy="26" r="4.5" fill="#e0352b"/><circle cx="34" cy="16" r="4.5" fill="#e0352b"/><circle cx="44" cy="28" r="4.5" fill="#e0352b"/><circle cx="30" cy="34" r="4.5" fill="#e0352b"/></svg>`;
+  return `<svg ${v}><path d="M33 60 C30 44 31 30 34 20" stroke="#a0703a" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M34 20 C24 10 12 14 6 22 C16 18 26 20 34 22Z M34 20 C44 8 56 12 60 20 C50 17 42 19 34 22Z M34 20 C30 8 36 2 44 2 C38 8 36 14 35 21Z" fill="#46b03a"/><circle cx="31" cy="24" r="4" fill="#7b4b1e"/><circle cx="37" cy="24" r="4" fill="#7b4b1e"/></svg>`;
+ }
+ if(t==='futebol'){
+  if(k==='seg')return `<svg ${v}><rect x="6" y="40" width="52" height="18" rx="4" fill="#2fb35a"/><path d="M14 44V22h36v22" fill="none" stroke="#fff" stroke-width="4"/><path d="M14 22l6 6h24l6-6M20 28v16M44 28v16" stroke="#fff" stroke-width="1.5" fill="none" opacity=".7"/><circle cx="32" cy="50" r="5" fill="#fff" stroke="#222"/></svg>`;
+  if(k==='med')return `<svg ${v}><path d="M18 10l-12 10 6 8 6-4v32h28V24l6 4 6-8-12-10c-2 5-7 8-14 8s-12-3-14-8z" fill="#ffc400" stroke="#0d5a2a" stroke-width="2"/><text x="32" y="46" font-size="16" text-anchor="middle" font-weight="800" fill="#0d5a2a" font-family="sans-serif">10</text></svg>`;
+  return `<svg ${v}><circle cx="32" cy="18" r="9" fill="#f2c39b"/><path d="M20 30h24l4 16H16z" fill="#1c4fd8"/><rect x="22" y="46" width="8" height="12" fill="#fff"/><rect x="34" y="46" width="8" height="12" fill="#fff"/><circle cx="50" cy="54" r="7" fill="#fff" stroke="#222" stroke-width="2"/><path d="M50 3l2.5 5 5.5.8-4 3.8 1 5.4-5-2.6-5 2.6 1-5.4-4-3.8 5.5-.8z" fill="#ffc400"/></svg>`;
+ }
+ if(k==='seg')return `<svg ${v}><rect x="24" y="24" width="16" height="16" rx="3" fill="#c9d3ff"/><rect x="2" y="27" width="20" height="10" fill="#38d6ff" stroke="#fff"/><rect x="42" y="27" width="20" height="10" fill="#38d6ff" stroke="#fff"/><path d="M32 24V12" stroke="#fff" stroke-width="2"/><circle cx="32" cy="10" r="3" fill="#ff7a3d"/></svg>`;
+ if(k==='med')return `<svg ${v}><circle cx="32" cy="40" r="20" fill="#bfc5d9"/><circle cx="24" cy="36" r="4" fill="#9aa0b8"/><circle cx="40" cy="46" r="5" fill="#9aa0b8"/><path d="M22 22a10 10 0 0 1 20 0z" fill="#38d6ff" stroke="#fff" stroke-width="2"/><rect x="18" y="20" width="28" height="4" rx="2" fill="#fff"/></svg>`;
+ return `<svg ${v}><path d="M32 4c10 8 12 22 10 36H22C20 26 22 12 32 4z" fill="#eef1ff"/><circle cx="32" cy="22" r="5" fill="#38d6ff" stroke="#1b2a6e" stroke-width="2"/><path d="M22 34l-8 12h8zM42 34l8 12h-8z" fill="#ff7a3d"/><path d="M26 42h12l-6 18z" fill="#ffc400"/></svg>`;
+}
+function item(t,k){
+ const v='viewBox="0 0 48 48"';const c={pomar:'#ff8a00',futebol:'#1c4fd8',espaco:'#38d6ff'}[t];
+ const s={chapeu:`<ellipse cx="24" cy="32" rx="20" ry="6" fill="${c}"/><path d="M12 32c0-12 24-12 24 0" fill="${c}"/>`,
+ regador:`<rect x="10" y="18" width="22" height="20" rx="4" fill="${c}"/><path d="M32 22l12-8v6l-12 8z" fill="${c}"/><circle cx="21" cy="12" r="5" fill="none" stroke="${c}" stroke-width="3"/>`,
+ cachorro:`<circle cx="24" cy="26" r="13" fill="${c}"/><ellipse cx="12" cy="18" rx="5" ry="9" fill="#333"/><ellipse cx="36" cy="18" rx="5" ry="9" fill="#333"/><circle cx="19" cy="24" r="2.5" fill="#111"/><circle cx="29" cy="24" r="2.5" fill="#111"/><ellipse cx="24" cy="31" rx="4" ry="3" fill="#111"/>`,
+ balanco:`<path d="M6 6h36" stroke="#7a4a21" stroke-width="5"/><path d="M14 6v28M34 6v28" stroke="#555" stroke-width="2"/><rect x="10" y="32" width="28" height="6" rx="2" fill="${c}"/>`,
+ casa:`<path d="M6 24L24 8l18 16z" fill="#e0453a"/><rect x="11" y="24" width="26" height="20" fill="${c}"/><rect x="21" y="32" width="7" height="12" fill="#5a3a1a"/>`,
+ trator:`<rect x="6" y="18" width="24" height="14" rx="3" fill="${c}"/><rect x="26" y="10" width="14" height="22" rx="3" fill="${c}"/><circle cx="14" cy="36" r="8" fill="#333"/><circle cx="36" cy="38" r="6" fill="#333"/>`}[k];
+ return `<svg ${v}>${s}</svg>`;
+}
+const CORUJA=`<svg viewBox="0 0 64 64"><ellipse cx="32" cy="38" rx="22" ry="24" fill="#a0703a"/><ellipse cx="32" cy="44" rx="13" ry="15" fill="#e8cfa6"/><circle cx="22" cy="28" r="9" fill="#fff"/><circle cx="42" cy="28" r="9" fill="#fff"/><circle cx="22" cy="28" r="4" fill="#222"/><circle cx="42" cy="28" r="4" fill="#222"/><path d="M28 36l4 6 4-6z" fill="#ff9800"/><path d="M12 16l8 6M52 16l-8 6" stroke="#a0703a" stroke-width="6" stroke-linecap="round"/><rect x="14" y="24" width="16" height="9" rx="4" fill="none" stroke="#333" stroke-width="2"/><rect x="34" y="24" width="16" height="9" rx="4" fill="none" stroke="#333" stroke-width="2"/></svg>`;
+function scene(t,inv){
+ const W=400,H=118;let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMax slice">`;
+ if(t==='pomar'){s+=`<circle cx="190" cy="24" r="16" fill="#ffe066"/><ellipse cx="80" cy="28" rx="30" ry="10" fill="#fff" opacity=".8"/><ellipse cx="220" cy="20" rx="24" ry="8" fill="#fff" opacity=".7"/><path d="M0 92 Q100 70 200 88 T400 84 V118 H0Z" fill="#4fae3b"/>`}
+ else if(t==='futebol'){s+=`<rect y="70" width="${W}" height="48" fill="#167a39"/>`;for(let i=0;i<8;i++)s+=`<rect x="${i*50}" y="70" width="25" height="48" fill="#1b8a42"/>`;s+=`<path d="M0 70H400" stroke="#fff" stroke-width="2"/><circle cx="200" cy="94" r="18" fill="none" stroke="#fff" stroke-width="2"/><path d="M200 70v48" stroke="#fff" stroke-width="2"/>`;}
+ else{for(let i=0;i<40;i++)s+=`<circle cx="${(i*97)%W}" cy="${(i*53)%70}" r="${i%3?1:1.8}" fill="#fff" opacity=".8"/>`;s+=`<circle cx="170" cy="28" r="16" fill="#ff7a3d"/><ellipse cx="170" cy="28" rx="26" ry="5" fill="none" stroke="#ffc400" stroke-width="3"/><path d="M0 96 Q200 70 400 96 V118H0Z" fill="#5a4fa8"/><circle cx="90" cy="100" r="6" fill="#4a3f92"/><circle cx="260" cy="96" r="5" fill="#4a3f92"/>`}
+ s+=obra(t,stage());
+ const list=inv.slice(0,7);
+ list.forEach((x,i)=>{const sz=Math.min(44,24+Math.sqrt(x.val)*1.8);const px=46+i*(Math.min(30,170/Math.max(1,list.length)));s+=`<g transform="translate(${px},${92-sz}) scale(${sz/64})">${spr(t,x.k).replace(/<\/?svg[^>]*>/g,'')}</g>`});
+ if(!list.length)s+=`<text x="120" y="62" text-anchor="middle" font-family="Baloo 2,sans-serif" font-size="15" font-weight="700" fill="${t==='futebol'||t==='espaco'?'#fff':'#1c2a17'}" opacity=".85">Seus investimentos aparecem aqui</text>`;
+ return s+'</svg>';
+}
+const IC={
+ vender:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l2-5h14l2 5M3 9h18v11H3zM9 20v-6h6v6"/></svg>',
+ investir:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21v-8M12 13c0-4-3-6-7-6 0 4 3 6 7 6zM12 11c0-4 3-7 7-7 0 4-3 7-7 7z"/></svg>',
+ cofre:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="13" rx="8" ry="6"/><path d="M10 7h4M17 18l1 3M7 18l-1 3M20 12h2"/></svg>',
+ real:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="3"/></svg>',
+ premios:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 4h8v5a4 4 0 0 1-8 0zM12 13v4M8 21h8M8 6H4c0 3 2 4 4 4M16 6h4c0 3-2 4-4 4"/></svg>'
+};
+
+/* ---------- Estado ---------- */
+const NOVO=()=>({v:1,tema:'pomar',moedas:20,cofre:0,dia:1,vendasHoje:0,acertos:0,erros:0,seq:0,melhorSeq:0,inv:[],ganhoInv:0,meta:{nome:'Bicicleta',preco:300},conq:{},coisas:{},log:[],evento:null,tentacao:null,icones:true,sem:{n:1,k:semK(),rend:0,ac:0,ganho:0,ini:20},semanas:[],
+ real:{saldo:0,taxa:5,cotacao:100,mov:[],ultJuros:''},pin:'1234',atualizado:0});
+let S=NOVO();
+try{const l=localStorage.getItem('pomarNicolas.v2');if(l)S=Object.assign(NOVO(),JSON.parse(l))}catch(e){}
+let db=null,sessao=null,carregado=false,sujo=false,tSave=null;const ROW='jogo_nicolas';
+let aba='vender',conta=null,resp='',fb=null,invTipo='seg',invValor=10;
+
+function salvar(){
+ S.atualizado=Date.now();
+ try{localStorage.setItem('pomarNicolas.v2',JSON.stringify(S))}catch(e){}
+ if(!db||!carregado)return;
+ sujo=true;clearTimeout(tSave);
+ tSave=setTimeout(async()=>{const{error}=await db.from('itens').upsert({id:ROW,t:'meta',mes:'jogo-nicolas',valor:1,descr:JSON.stringify(S)});setSync(error?'Não consegui salvar na nuvem agora':'Sincronizado entre celulares');sujo=false},700);
+}
+function setSync(t){const e=$('sync');if(e)e.textContent=t}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+function logar(t){S.log.unshift({d:S.dia,t});S.log=S.log.slice(0,30)}
+function ganhar(k){if(!S.conq[k]){S.conq[k]=hoje();const c=CONQ.find(x=>x[0]===k);toast('Conquista: '+c[1]+'!')}}
+const totInv=()=>S.inv.reduce((a,x)=>a+x.val,0);
+const patri=()=>S.moedas+S.cofre+totInv();
+const nivel=()=>Math.min(6,1+Math.floor(S.acertos/8));
+
+/* ---------- Contas ---------- */
+function novaConta(){
+ const t=T[S.tema],L=nivel(),n=pick(NOMES),pi=rnd(0,t.prod.length-1),P=t.prod[pi],s=P[0],pl=P[1],pi2=(pi+rnd(1,t.prod.length-1))%t.prod.length,s2=t.prod[pi2][0],cap=x=>x[0].toUpperCase()+x.slice(1);
+ const tipos=['soma','mult'];if(L>=2)tipos.push('troco');if(L>=3)tipos.push('troco2','mult2');if(L>=4)tipos.push('div','metade');if(L>=5)tipos.push('pct','juros');if(L>=6)tipos.push('duas');
+ const k=pick(tipos);let q,a,ex,V=[];const I=(i,tag)=>({i,tag}),O=o=>({o});
+ if(k==='soma'){const m=L>=3?45:9,x=rnd(1,m),y=rnd(1,m);q=`${n} comprou ${s} por ${x} moedas e ${s2} por ${y} moedas. Quanto deu tudo?`;a=x+y;ex=`${x} + ${y} = ${a}`;V=[I(pi,x),O('+'),I(pi2,y)]}
+ else if(k==='mult'){const x=rnd(2,L>=2?5:3),y=rnd(1,5);q=`${n} quer ${x} ${pl}. O preço é ${y} moedas cada. Quanto vai pagar?`;a=x*y;ex=`${x} × ${y} = ${a}`;V=[...Array(x)].map(()=>I(pi,y))}
+ else if(k==='mult2'){const x=rnd(3,9),y=rnd(3,10);q=`Uma escola pediu ${x} caixas com ${y} ${pl} em cada uma. Quanto dá no total?`;a=x*y;ex=`${x} × ${y} = ${a}`;V=[...Array(x)].map(()=>({box:pi,n:y}))}
+ else if(k==='troco'){const pg=pick([10,20]),c=rnd(2,pg-1);q=`${n} comprou ${s} de ${c} moedas e pagou com ${pg}. Quanto é o troco?`;a=pg-c;ex=`${pg} − ${c} = ${a}`;V=[{coin:pg},O('−'),I(pi,c)]}
+ else if(k==='troco2'){const pg=pick([50,100]),c=rnd(11,pg-3);q=`${n} pagou com ${pg} moedas. A conta deu ${c}. Qual é o troco?`;a=pg-c;ex=`${pg} − ${c} = ${a}`;V=[{coin:pg},O('−'),{coin:c}]}
+ else if(k==='div'){const g=rnd(2,5),c=rnd(2,9);q=`Você ganhou ${g*c} moedas e quer dividir igual entre ${g} amigos. Quanto cada um ganha?`;a=c;ex=`${g*c} ÷ ${g} = ${a}`;V=[{coin:g*c},O('÷'),...Array(g).fill({kid:1})]}
+ else if(k==='metade'){const pr=rnd(4,30)*2;q=`${cap(s)} custava ${pr} moedas e hoje está pela metade do preço. Quanto custa agora?`;a=pr/2;ex=`metade de ${pr} = ${pr} ÷ 2 = ${a}`;V=[I(pi,pr),O('÷'),O('2')]}
+ else if(k==='pct'){const pr=rnd(2,20)*10;q=`Tem desconto de 10% em ${s} de ${pr} moedas. Quantas moedas de desconto?`;a=pr/10;ex=`10% é dividir por 10: ${pr} ÷ 10 = ${a}`;V=[I(pi,pr),O('÷'),O('10')]}
+ else if(k==='juros'){const pr=rnd(2,20)*10;q=`Você investiu ${pr} moedas e cresceu 10%. Com quanto ficou?`;a=pr+pr/10;ex=`10% de ${pr} = ${pr/10}. Então ${pr} + ${pr/10} = ${a}`;V=[{coin:pr},O('+'),O('10%')]}
+ else{const x=rnd(2,6),y=rnd(3,12),pg=100;q=`${n} comprou ${x} ${pl} de ${y} moedas cada e pagou com ${pg}. Qual é o troco?`;a=pg-x*y;ex=`${x} × ${y} = ${x*y}. Depois ${pg} − ${x*y} = ${a}`;V=[{coin:pg},O('−'),O('('),...Array(x).fill(0).map(()=>I(pi,y)),O(')')]}
+ conta={q,a,ex,V,premio:4+L*2};resp='';fb=null;
+}
+
+/* ---------- Dias e investimentos ---------- */
+function terminarDia(){
+ if(S.vendasHoje<VENDAS_DIA)return;
+ const t=T[S.tema];const tempestade=Math.random()<.15&&S.inv.length>0;let antes=totInv(),perdeu=false;
+ S.inv.forEach(x=>{const r=REND[x.k];let pc=x.k==='seg'?r.min:rnd(r.min,r.max);if(tempestade)pc+=r.temp;if(pc<0)perdeu=true;const novo=Math.max(0,x.val*(1+pc/100));x.ult=pc;x.val=Math.round(novo*100)/100});
+ const dif=totInv()-antes;S.ganhoInv+=dif;S.sem.rend+=dif;
+ S.dia++;S.vendasHoje=0;
+ let msg=`Dia ${S.dia}! `;
+ if(S.inv.length)msg+=dif>=0?`Seus investimentos cresceram ${fmt(dif)} moedas.`:`Seus investimentos caíram ${fmt(-dif)} moedas.`;
+ if(tempestade){msg=t.temp+' '+msg;if(!perdeu)ganhar('calmo');logar(t.temp)}
+ const e=Math.random();S.evento=e<.2?'festa':e<.45?'dica':null;
+ S.tentacao=Math.random()<.35?{n:pick(['Sorvete gigante','Doce brilhante','Brinquedo de plástico','Figurinha rara','Slime colorido']),p:rnd(8,25)}:null;
+ S.inv.forEach(x=>{if(S.dia-x.dia>=10)ganhar('pac')});
+ if(S.ganhoInv>=100)ganhar('lucro100');if(S.dia>=10)ganhar('dia10');
+ logar(msg);
+ salvar();render();toast(msg);
+}
+function investir(){
+ const v=Math.floor(invValor);if(v<1||v>S.moedas)return;
+ S.moedas-=v;S.inv.push({id:Date.now().toString(36),k:invTipo,base:v,val:v,dia:S.dia,ult:0});
+ ganhar('inv1');if(['seg','med','arr'].every(k=>S.inv.some(x=>x.k===k)))ganhar('div');
+ logar(`${T[S.tema].plantar}: ${v} moedas em ${T[S.tema].inv[invTipo].n}`);salvar();render();toast('Feito! Agora tenha paciência.');
+}
+function colher(id){
+ const x=S.inv.find(i=>i.id===id);if(!x)return;const idade=S.dia-x.dia;let v=x.val;
+ if(idade<3)v=v*0.9;v=Math.floor(v);
+ S.moedas+=v;S.inv=S.inv.filter(i=>i.id!==id);
+ logar(`${T[S.tema].colher}: ${T[S.tema].inv[x.k].n} rendeu ${v} moedas`);salvar();render();
+ toast(idade<3?`Recebeu ${v} moedas (perdeu 10% por colher cedo)`:`Recebeu ${v} moedas!`);
+}
+
+/* ---------- Render ---------- */
+function virouSemana(){
+ if(!S.sem.k){S.sem.k=semK();return null}
+ if(S.sem.k===semK())return null;
+ const w=Object.assign({},S.sem,{fim:Math.round(patri())});S.semanas.unshift(w);S.semanas=S.semanas.slice(0,12);
+ S.sem={n:w.n+1,k:semK(),rend:0,ac:0,ganho:0,ini:w.fim};salvar();return w;
+}
+function render(){
+ const vw=virouSemana();if(vw)setTimeout(()=>semana(vw),400);
+ const t=T[S.tema];document.body.dataset.t=S.tema;$('titulo').textContent=t.nome;document.title=t.nome;
+ $('temas').innerHTML=Object.keys(T).map(k=>`<button data-tema="${k}" aria-label="Tema ${k}" aria-pressed="${S.tema===k}">${spr(k,k==='espaco'?'arr':'med')}</button>`).join('');
+ $('scene').innerHTML=scene(S.tema,S.inv);
+ $('hMoedas').textContent=fmt(S.moedas);$('hInv').textContent=fmt(totInv());$('hInvL').textContent=t.plantado;$('hDia').textContent=S.dia;
+ const abas=[['vender','Vender'],['investir',t.plantar],['cofre','Cofrinho'],['real','De verdade'],['premios','Prêmios']];
+ $('nav').innerHTML=abas.map(([k,n])=>`<button data-aba="${k}" ${aba===k?'aria-current="page"':''}>${IC[k]}${n}</button>`).join('');
+ $('main').innerHTML=({vender:vVender,investir:vInvestir,cofre:vCofre,real:vReal,premios:vPremios})[aba]()+`<p class="sync" id="sync">${sessao?(carregado?'Sincronizado entre celulares':'Conectando…'):'Salvo só neste celular'}</p>`;
+}
+function vViz(){
+ const t=S.tema,small=conta.V.length>6;
+ return `<div class="vz" aria-hidden="true">${conta.V.map(v=>v.o?`<span class="op">${v.o}</span>`:v.coin!=null?`<span class="tk">${coin(v.coin)}</span>`:v.kid?`<span class="tk sm">${kid}</span>`:v.box!=null?`<span class="box">${pIcon(t,v.box)}×${v.n}</span>`:`<span class="tk ${small?'sm':''}">${pIcon(t,v.i)}<span class="tag">${v.tag}</span></span>`).join('')}<span class="op">=</span><span class="qm">?</span></div>`;
+}
+function vCoruja(txt){return `<div class="card coruja">${CORUJA}<p>${esc(txt)}</p></div>`}
+function vVender(){
+ const t=T[S.tema];if(!conta)novaConta();
+ let h='';
+ if(S.evento==='festa')h+=`<div class="card"><h2>Dia de festa!</h2><p class="muted">Hoje cada conta certa vale o dobro de moedas.</p></div>`;
+ if(S.evento==='dica')h+=vCoruja(DICAS[S.dia%DICAS.length]);
+ if(S.tentacao)h+=`<div class="card"><h2>Tentação!</h2><p>Apareceu um <b>${esc(S.tentacao.n)}</b> por <b>${S.tentacao.p} moedas</b>. Você precisa ou só quer agora?</p><div class="row"><button class="ghost" data-act="tentSim">Comprar</button><button class="big" data-act="tentNao">Agora não</button></div></div>`;
+ const pronto=S.vendasHoje>=VENDAS_DIA;
+ h+=`<div class="card"><div class="row" style="justify-content:space-between"><h2>Cliente na ${t.loja}</h2><span class="muted">Nível ${nivel()}</span></div>
+ <p class="q">${esc(conta.q)}</p>
+ ${S.icones!==false&&conta.V?vViz():''}
+ <div class="row" style="justify-content:flex-end"><button class="mini" data-act="icones">Ícones: ${S.icones!==false?'ligados':'desligados'}</button></div>
+ <div class="ans" aria-live="polite">${esc(resp)||'&nbsp;'}</div>
+ ${fb?`<div class="fb ${fb.ok?'good':'bad'}">${esc(fb.t)}</div><div class="row" style="margin-top:10px"><button class="big" data-act="prox" style="flex:1">Próximo cliente</button></div>`:
+ `<div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}">${n}</button>`).join('')}<button data-n="x" aria-label="Apagar">⌫</button><button data-n="0">0</button><button class="ok" data-n="ok">OK</button></div>`}
+ </div>
+ <div class="card"><h2>Construindo o ${t.obra}</h2>${(()=>{const st=stage(),fe=Math.floor(S.acertos/40);return st>=8?`<p>Você terminou o ${t.obra}! Acerte mais para começar outro.</p>`:`<p class="muted">Próxima peça: <b>${t.pecas[st]}</b> (${st} de 8 prontas). Faltam ${5-S.acertos%5} acertos.</p><div class="bar"><i style="width:${(S.acertos%5)/5*100}%"></i></div>`})()}${Math.floor(S.acertos/40)?`<p class="muted">Já terminou ${Math.floor(S.acertos/40)} ${t.obra}${Math.floor(S.acertos/40)>1?'s':''}.</p>`:''}</div>
+ <div class="card"><h2>Vendas de hoje: ${Math.min(S.vendasHoje,VENDAS_DIA)} de ${VENDAS_DIA}</h2><div class="bar"><i style="width:${Math.min(100,S.vendasHoje/VENDAS_DIA*100)}%"></i></div>
+ <p class="muted">${pronto?'Pronto! Pode terminar o dia para ver seus investimentos crescerem.':'Acerte as contas para poder terminar o dia.'}</p>
+ <button class="big" data-act="dia" ${pronto?'':'disabled'} style="width:100%">Terminar o dia</button></div>`;
+ return h;
+}
+function vInvestir(){
+ const t=T[S.tema];let h=vCoruja(S.inv.length?DICAS[(S.dia+3)%DICAS.length]:'Escolha onde '+t.plantar.toLowerCase()+' suas moedas. O que é seguro cresce devagar. O que é arriscado pode crescer muito ou perder.');
+ h+=`<div class="card"><h2>${t.plantar} moedas</h2><div class="opts">${['seg','med','arr'].map(k=>`<button class="opt" data-tipo="${k}" style="${invTipo===k?'border-color:var(--acc);border-width:3px':''}">${spr(S.tema,k)}<span><b>${t.inv[k].n}</b><br><span class="muted">${t.inv[k].d}</span></span></button>`).join('')}</div>
+ <label>Quantas moedas? (você tem ${fmt(S.moedas)})</label>
+ <div class="chips">${[5,10,20,50,100].map(v=>`<button data-val="${v}" aria-pressed="${invValor===v}" ${v>S.moedas?'disabled':''}>${v}</button>`).join('')}<button data-val="all" aria-pressed="${invValor===S.moedas&&S.moedas>0}">Tudo</button></div>
+ <button class="big" data-act="investir" style="width:100%;margin-top:6px" ${invValor<1||invValor>S.moedas?'disabled':''}>${t.plantar} ${fmt(Math.min(invValor,S.moedas))} moedas</button></div>`;
+ h+=`<div class="card"><h2>Meus investimentos</h2>${S.inv.length?S.inv.map(x=>{const g=x.val-x.base,idade=S.dia-x.dia;return `<div class="inv">${spr(S.tema,x.k)}<div><h3>${t.inv[x.k].n}</h3>
+ <div>Coloquei ${fmt(x.base)} · agora <b>${fmt(x.val)}</b> <span class="${g>=0?'up':'down'}">${g>=0?'+':''}${fmt(g)}</span></div>
+ <div class="muted">${idade} ${idade===1?'dia':'dias'}${x.ult?` · ontem <span class="${x.ult>=0?'up':'down'}">${x.ult>0?'+':''}${x.ult}%</span>`:''}${idade<3?' · colher agora perde 10%':''}</div>
+ <button class="ghost" data-colher="${x.id}" style="margin-top:4px">${t.colher}</button></div></div>`}).join(''):'<p class="muted">Nada ainda. Que tal começar com a opção segura?</p>'}
+ ${S.inv.length?`<p class="muted">Lucro total com investimentos: <b class="${S.ganhoInv>=0?'up':'down'}">${fmt(S.ganhoInv)}</b> moedas</p>`:''}</div>`;
+ return h;
+}
+function vCofre(){
+ const t=T[S.tema],pc=Math.min(100,S.cofre/S.meta.preco*100);
+ let h=`<div class="card"><h2>Meu sonho: ${esc(S.meta.nome)}</h2><p class="muted">Custa ${fmt(S.meta.preco)} moedas. No cofrinho: <b>${fmt(S.cofre)}</b></p><div class="bar"><i style="width:${pc}%"></i></div>
+ <p class="muted">${pc>=100?'Você conseguiu juntar! Pode comprar o sonho.':`Faltam ${fmt(S.meta.preco-S.cofre)} moedas.`}</p>
+ <div class="chips">${[5,10,20,50].map(v=>`<button data-guardar="${v}" ${v>S.moedas?'disabled':''}>Guardar ${v}</button>`).join('')}</div>
+ <div class="row" style="margin-top:6px">${pc>=100?`<button class="big" data-act="sonho">Comprar o sonho</button>`:''}<button class="ghost" data-act="tirar">Tirar do cofrinho</button><button class="ghost" data-act="mudaSonho">Mudar sonho</button></div></div>`;
+ h+=`<div class="card"><h2>Loja</h2><p class="muted">Gastar também faz parte. Só escolha bem!</p><div class="shop">${t.loja2.map(([k,n,p])=>{const tem=S.coisas[S.tema+'_'+k];return `<button class="${tem?'own':''}" data-comprar="${k}" ${tem||p>S.moedas?'disabled':''}>${item(S.tema,k)}<span>${n}</span><span class="muted">${tem?'Já é seu':p+' moedas'}</span></button>`}).join('')}</div></div>`;
+ return h;
+}
+function vReal(){
+ const r=S.real;
+ return `<div class="card"><h2>Dinheiro de verdade</h2><p style="font-size:34px;font-weight:800;margin:0">${brl(r.saldo)}</p>
+ <p class="muted">Guardado com o papai. Todo mês o papai paga <b>${r.taxa}%</b> de juros sobre o que está guardado.</p>
+ <div class="row"><button class="big" data-pai="mesada">Mesada</button><button class="ghost" data-pai="gasto">Gastei</button><button class="ghost" data-pai="juros">Pagar juros</button></div></div>
+ <div class="card"><h2>Trocar moedas do jogo</h2><p class="muted">${r.cotacao} moedas = R$ 1,00. Você tem ${fmt(S.moedas)} moedas, que valem ${brl(Math.floor(S.moedas/r.cotacao))}.</p>
+ <button class="ghost" data-pai="troca" ${S.moedas<r.cotacao?'disabled':''}>Pedir troca ao papai</button></div>
+ <div class="card"><h2>Extrato</h2>${r.mov.length?r.mov.slice(0,20).map(m=>`<div class="mov"><span>${esc(m.data.split('-').reverse().join('/'))} · ${esc(m.desc)}</span><b class="${m.valor>=0?'up':'down'}">${m.valor>=0?'+':''}${brl(m.valor)}</b></div>`).join(''):'<p class="muted">Nada ainda.</p>'}</div>
+ <div class="card"><h2>Celulares</h2>${sessao?`<p class="muted">Sincronizando com a conta ${esc(sessao.user.email)}. O progresso aparece igual no celular do papai e do Nicolas.</p><button class="ghost" data-act="sair">Sair da conta</button>`:`<p class="muted">Agora o jogo está salvo só neste celular. Para ver o mesmo progresso em outro celular, o papai entra uma vez com o email e a senha do app Meta do mês.</p><button class="big" data-act="entrar">Entrar para sincronizar</button>`}</div>
+ <div class="row"><button class="ghost" data-pai="config">Ajustes do papai</button></div>`;
+}
+function vPremios(){
+ return vSemanas()+`<div class="card"><h2>Conquistas</h2><div class="badges">${CONQ.map(([k,n,d])=>`<div class="badge ${S.conq[k]?'on':''}"><b>${n}</b>${d}</div>`).join('')}</div></div>
+ <div class="card"><h2>Placar</h2><p>Contas certas: <b>${S.acertos}</b> · Melhor sequência: <b>${S.melhorSeq}</b> · Nível ${nivel()}</p></div>
+ <div class="card"><h2>Diário</h2>${S.log.length?S.log.slice(0,15).map(l=>`<div class="mov"><span>Dia ${l.d}</span><span style="text-align:right">${esc(l.t)}</span></div>`).join(''):'<p class="muted">Ainda vazio.</p>'}</div>`;
+}
+
+function semana(w){
+ const d=w.fim-w.ini;
+ abrir(`<h2>Resultado da semana${w.k?' de '+dm(w.k):''}</h2>
+ <p style="font-size:20px;margin:4px 0">Seu dinheiro foi de <b>${fmt(w.ini)}</b> para <b>${fmt(w.fim)}</b> moedas.</p>
+ <p class="${d>=0?'up':'down'}" style="font-size:26px;margin:0">${d>=0?'+':''}${fmt(d)} moedas</p>
+ <div class="mov"><span>Os investimentos renderam</span><b class="${w.rend>=0?'up':'down'}">${w.rend>=0?'+':''}${fmt(w.rend)}</b></div>
+ <div class="mov"><span>Contas certas</span><b>${w.ac}</b></div>
+ <div class="mov"><span>Moedas ganhas vendendo</span><b>${fmt(w.ganho)}</b></div>
+ <p class="muted">${w.rend>0?'Seu dinheiro trabalhou para você enquanto você dormia!':'Na próxima semana, tente deixar mais moedas investidas por mais tempo.'}</p>
+ <button class="big" id="wOk" style="width:100%">Continuar</button>`);$('wOk').onclick=fechar;
+}
+function vSemanas(){
+ const d=patri()-S.sem.ini;
+ return `<div class="card"><h2>Esta semana</h2><p>Começou com <b>${fmt(S.sem.ini)}</b> moedas, agora tem <b>${fmt(patri())}</b> <span class="${d>=0?'up':'down'}">${d>=0?'+':''}${fmt(d)}</span>.</p><p class="muted">Investimentos renderam ${fmt(S.sem.rend)} · ${S.sem.ac} contas certas · começou na segunda ${dm(S.sem.k||semK())}, termina no domingo</p>
+ ${S.semanas.length?'<h3 style="margin-top:8px">Semanas anteriores</h3>'+S.semanas.map(w=>`<div class="mov"><span>Semana de ${w.k?dm(w.k):w.n}: ${fmt(w.ini)} → ${fmt(w.fim)}</span><b class="${w.rend>=0?'up':'down'}">rendeu ${w.rend>=0?'+':''}${fmt(w.rend)}</b></div>`).join(''):''}</div>`;
+}
+/* ---------- Modal (papai) ---------- */
+function abrir(h){$('sheet').innerHTML=h;$('modal').classList.add('on');const i=$('sheet').querySelector('input');if(i)setTimeout(()=>i.focus(),50)}
+function fechar(){$('modal').classList.remove('on')}
+function pai(acao){
+ const campos={mesada:`<label>Valor da mesada (R$)</label><input id="fV" inputmode="decimal" placeholder="20,00"><label>Descrição</label><input id="fD" value="Mesada">`,
+  gasto:`<label>Valor gasto (R$)</label><input id="fV" inputmode="decimal" placeholder="5,00"><label>Com o quê?</label><input id="fD" placeholder="Sorvete">`,
+  juros:`<p>Juros de ${S.real.taxa}% sobre ${brl(S.real.saldo)} = <b>${brl(S.real.saldo*S.real.taxa/100)}</b>.${S.real.ultJuros===hoje().slice(0,7)?' Atenção: já foi pago neste mês.':''}</p>`,
+  troca:`<p>Trocar ${fmt(Math.floor(S.moedas/S.real.cotacao)*S.real.cotacao)} moedas por <b>${brl(Math.floor(S.moedas/S.real.cotacao))}</b>?</p>`,
+  config:`<label>Juros por mês (%)</label><input id="fT" inputmode="decimal" value="${S.real.taxa}"><label>Moedas para R$ 1,00</label><input id="fC" inputmode="numeric" value="${S.real.cotacao}"><label>Novo PIN (4 números)</label><input id="fP" inputmode="numeric" maxlength="4" placeholder="deixe vazio para manter"><p class="muted">Recomeçar o jogo apaga moedas e investimentos, mas mantém o dinheiro de verdade.</p><button class="ghost" id="fReset">Recomeçar o jogo</button>`};
+ const tit={mesada:'Registrar mesada',gasto:'Registrar gasto',juros:'Pagar juros do papai',troca:'Trocar moedas',config:'Ajustes do papai'}[acao];
+ abrir(`<h2>${tit}</h2>${campos[acao]}<label>PIN do papai</label><input id="fPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"><p class="muted" id="fErr"></p><div class="row"><button class="big" id="fOk">Confirmar</button><button class="ghost" id="fX">Cancelar</button></div>`);
+ $('fX').onclick=fechar;
+ if($('fReset'))$('fReset').onclick=()=>{if($('fPin').value!==S.pin){$('fErr').textContent='PIN errado.';return}const r=S.real,p=S.pin;S=NOVO();S.real=r;S.pin=p;conta=null;salvar();fechar();render();toast('Jogo recomeçado')};
+ $('fOk').onclick=()=>{
+  if($('fPin').value!==S.pin){$('fErr').textContent='PIN errado. (O PIN inicial é 1234.)';return}
+  const num=id=>parseFloat(($(id).value||'').replace(/\./g,'').replace(',','.'));const r=S.real;
+  if(acao==='mesada'||acao==='gasto'){const v=num('fV');if(!(v>0)){$('fErr').textContent='Digite um valor.';return}const sg=acao==='gasto'?-1:1;r.saldo=Math.round((r.saldo+sg*v)*100)/100;r.mov.unshift({data:hoje(),valor:sg*v,desc:$('fD').value.trim()||(sg>0?'Mesada':'Gasto')})}
+  if(acao==='juros'){const v=Math.round(r.saldo*r.taxa)/100;if(v<=0){$('fErr').textContent='Não há saldo para render.';return}r.saldo=Math.round((r.saldo+v)*100)/100;r.ultJuros=hoje().slice(0,7);r.mov.unshift({data:hoje(),valor:v,desc:`Juros do papai (${r.taxa}%)`})}
+  if(acao==='troca'){const reais=Math.floor(S.moedas/r.cotacao);S.moedas-=reais*r.cotacao;r.saldo+=reais;r.mov.unshift({data:hoje(),valor:reais,desc:'Troca de moedas do jogo'})}
+  if(acao==='config'){const tx=num('fT'),c=parseInt($('fC').value,10),p=$('fP').value.trim();if(tx>=0)r.taxa=tx;if(c>0)r.cotacao=c;if(/^\d{4}$/.test(p))S.pin=p}
+  r.mov=r.mov.slice(0,60);salvar();fechar();render();toast('Anotado!');
+ };
+}
+
+/* ---------- Eventos ---------- */
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+ if(e.target===$('modal')){fechar();return}
+ if(d.tema){S.tema=d.tema;conta=null;salvar();render();return}
+ if(d.aba){aba=d.aba;render();window.scrollTo(0,0);return}
+ if(d.act==='icones'){S.icones=S.icones===false;salvar();render();return}
+ if(d.n){
+  if(d.n==='x')resp=resp.slice(0,-1);
+  else if(d.n==='ok'){if(!resp)return;const ok=parseInt(resp,10)===conta.a;
+   if(ok){let g=conta.premio*(S.evento==='festa'?2:1);S.seq++;if(S.seq>=5)g+=2;const st0=stage();S.moedas+=g;S.acertos++;S.vendasHoje++;S.sem.ac++;S.sem.ganho+=g;const st1=stage();if(st1!==st0&&st1>0)setTimeout(()=>toast(st1>=8?`Você terminou o ${T[S.tema].obra}!`:`Nova peça: ${T[S.tema].pecas[st1-1]}!`),300);S.melhorSeq=Math.max(S.melhorSeq,S.seq);
+    ganhar('venda1');if(S.acertos>=10)ganhar('ac10');if(S.acertos>=50)ganhar('ac50');if(S.seq>=5)ganhar('seq5');
+    fb={ok:1,t:pick(['Isso aí!','Perfeito!','Mandou bem!','Certinho!'])+` ${conta.ex}. Você ganhou ${g} moedas.`}}
+   else{S.seq=0;S.erros++;fb={ok:0,t:`Quase! A resposta era ${conta.a}, porque ${conta.ex}.`}}
+   salvar()}
+  else if(resp.length<5)resp+=d.n;
+  render();return}
+ const a=d.act;
+ if(a==='entrar'){login();return}
+ if(a==='sair'){db.auth.signOut().then(()=>{sessao=null;carregado=false;render()});return}
+ if(a==='prox'){novaConta();render();return}
+ if(a==='dia'){terminarDia();return}
+ if(a==='tentSim'){if(S.moedas<S.tentacao.p){toast('Você não tem moedas suficientes');return}S.moedas-=S.tentacao.p;logar('Comprou '+S.tentacao.n);S.tentacao=null;salvar();render();return}
+ if(a==='tentNao'){ganhar('resistiu');logar('Resistiu: '+S.tentacao.n);S.tentacao=null;salvar();render();toast('Boa! Moedas guardadas.');return}
+ if(d.tipo){invTipo=d.tipo;render();return}
+ if(d.val){invValor=d.val==='all'?S.moedas:+d.val;render();return}
+ if(a==='investir'){investir();return}
+ if(d.colher){colher(d.colher);return}
+ if(d.guardar){const v=+d.guardar;if(v<=S.moedas){S.moedas-=v;S.cofre+=v;salvar();render()}return}
+ if(a==='tirar'){abrir(`<h2>Tirar do cofrinho</h2><p>Tem ${fmt(S.cofre)} moedas no cofrinho. Tirar tudo de volta para a carteira?</p><div class="row"><button class="big" id="tS">Tirar</button><button class="ghost" id="tN">Deixar guardado</button></div>`);$('tN').onclick=fechar;$('tS').onclick=()=>{S.moedas+=S.cofre;S.cofre=0;salvar();fechar();render()};return}
+ if(a==='mudaSonho'){abrir(`<h2>Meu sonho</h2><label>O que você quer juntar?</label><input id="sN" value="${esc(S.meta.nome)}"><label>Quantas moedas custa?</label><input id="sP" inputmode="numeric" value="${S.meta.preco}"><div class="row" style="margin-top:10px"><button class="big" id="sOk">Salvar</button><button class="ghost" id="sX">Cancelar</button></div>`);$('sX').onclick=fechar;$('sOk').onclick=()=>{const p=parseInt($('sP').value,10);S.meta={nome:$('sN').value.trim().slice(0,40)||'Meu sonho',preco:p>0?p:300};salvar();fechar();render()};return}
+ if(a==='sonho'){S.cofre-=S.meta.preco;ganhar('sonho');logar('Comprou o sonho: '+S.meta.nome);S.coisas['sonho_'+Date.now()]=S.meta.nome;salvar();render();return}
+ if(d.comprar){const it=T[S.tema].loja2.find(x=>x[0]===d.comprar);if(it&&it[2]<=S.moedas){S.moedas-=it[2];S.coisas[S.tema+'_'+it[0]]=1;logar('Comprou '+it[1]);salvar();render();toast('Comprou '+it[1]+'!')}return}
+ if(d.pai){pai(d.pai);return}
+});
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))fechar()});
+
+render();
+
+/* ---------- Nuvem (Supabase do app Meta do mês) ---------- */
+const C=window.APP_CONFIG||{};
+try{if(window.supabase&&C.SUPABASE_URL)db=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY)}catch(e){}
+async function puxar(){
+ if(!db||!sessao||sujo)return;
+ const{data,error}=await db.from('itens').select('descr').eq('id',ROW).maybeSingle();
+ if(error){setSync('Não consegui conectar à nuvem');return}
+ const primeira=!carregado;carregado=true;
+ let r=null;try{r=data&&data.descr?JSON.parse(data.descr):null}catch(e){}
+ if(r&&!sujo&&(r.atualizado||0)>(S.atualizado||0)){S=Object.assign(NOVO(),r);try{localStorage.setItem('pomarNicolas.v2',JSON.stringify(S))}catch(e){}conta=null;if(!$('modal').classList.contains('on'))render()}
+ else if(primeira&&(!r||(r.atualizado||0)<(S.atualizado||0)))salvar();
+ if(primeira)render();
+ setSync('Sincronizado entre celulares');
+}
+async function iniciarNuvem(){
+ if(!db)return;
+ const{data}=await db.auth.getSession();sessao=data&&data.session;render();
+ if(sessao)puxar();
+}
+function login(){
+ if(!db){toast('Sem conexão com a nuvem');return}
+ abrir(`<h2>Entrar para sincronizar</h2><p class="muted">Use o mesmo email e senha do app Meta do mês.</p><form id="fL"><label>Email</label><input id="lE" type="email" autocomplete="username" value="${esc(C.ALLOWED_EMAIL||'')}"><label>Senha</label><input id="lS" type="password" autocomplete="current-password"><p class="muted" id="lM"></p><div class="row"><button class="big">Entrar</button><button class="ghost" type="button" id="lX">Cancelar</button></div></form>`);
+ $('lX').onclick=fechar;
+ $('fL').onsubmit=async e=>{e.preventDefault();$('lM').textContent='Entrando…';
+  const{data,error}=await db.auth.signInWithPassword({email:$('lE').value.trim().toLowerCase(),password:$('lS').value});
+  if(error){$('lM').textContent=/invalid/i.test(error.message)?'Email ou senha incorretos.':'Erro: '+error.message;return}
+  sessao=data.session;fechar();render();puxar();toast('Pronto! Agora sincroniza entre celulares.')};
+}
+setInterval(puxar,20000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)puxar()});
+iniciarNuvem();
+}
+</script>
+</body>
+</html>

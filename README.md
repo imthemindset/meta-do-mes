@@ -9,3 +9,10 @@ Login por email e senha (Supabase), liberado só para o email configurado.
 3. Authentication > Users > Add user > Create new user: seu email + senha, marcando "Auto Confirm User".
 4. Project Settings > API: copie a Project URL e a chave `anon` para `config.js`.
 5. No GitHub: Settings > Pages > Deploy from branch `main` / root.
+
+## Pomar do Nicolas (`/nicolas/`)
+
+Jogo de contas e investimentos para o Nicolas: https://imthemindset.github.io/meta-do-mes/nicolas/
+
+- Funciona sem login, salvando no próprio celular.
+- Para sincronizar entre celulares, toque em "De verdade" > "Entrar para sincronizar" com o mesmo email e senha deste app. O progresso fica numa linha da tabela `itens` (id `jogo_nicolas`), que o Meta do mês ignora.

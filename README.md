@@ -16,3 +16,6 @@ Jogo de contas e investimentos para o Nicolas: https://imthemindset.github.io/me
 
 - Funciona sem login, salvando no próprio celular.
 - Para sincronizar entre celulares, toque em "De verdade" > "Entrar para sincronizar" com o mesmo email e senha deste app. O progresso fica numa linha da tabela `itens` (id `jogo_nicolas`), que o Meta do mês ignora.
+
+### Várias famílias no Pomar
+Rode `nicolas/jogo.sql` uma vez no SQL Editor do Supabase. Cada conta criada pelo jogo ganha a própria linha na tabela `jogo` (RLS por `user_id`). O Meta do mês não muda.

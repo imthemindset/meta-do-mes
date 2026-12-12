@@ -151,9 +151,9 @@ input{font:inherit;font-size:18px;width:100%;padding:10px 12px;border-radius:12p
 @keyframes cf{to{transform:translateY(105vh) rotate(720deg)}}
 @keyframes padm{from{transform:translateX(0)}to{transform:translateX(var(--pm))}}
 @keyframes zag{from{left:8%}to{left:72%}}
-.tl{position:fixed;inset:0;z-index:25;background:var(--sky);display:none;align-items:center;justify-content:center;padding:20px}
-.tl.on{display:flex}
-.tl>div{background:var(--panel);color:var(--ink);border-radius:24px;padding:20px;width:100%;max-width:380px;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.tl{position:fixed;inset:0;z-index:25;background:var(--sky);display:none;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(20px + env(safe-area-inset-top)) 16px 30px}
+.tl.on{display:block}
+.tl>div{margin:20px auto;background:var(--panel);color:var(--ink);border-radius:24px;padding:20px;width:100%;max-width:380px;box-shadow:0 6px 0 rgba(0,0,0,.15)}
 .tl h2{font-size:28px;margin-bottom:4px}
 .pf{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:8px}
 .pf .av{width:56px;height:56px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-size:26px;font-weight:800;color:#1a1200}
@@ -352,20 +352,24 @@ const NOVO=()=>({v:1,tema:'pomar',moedas:20,cofre:0,dia:1,vendasHoje:0,acertos:0
  real:{saldo:0,taxa:5,cotacao:100,mov:[],ultJuros:''},pin:'1234',atualizado:0});
 let S=NOVO();
 try{const l=localStorage.getItem('pomarNicolas.v2');if(l)S=Object.assign(NOVO(),JSON.parse(l))}catch(e){}
-let db=null,sessao=null,carregado=false,sujo=false,tSave=null;const ROW='jogo_nicolas';
+let db=null,sessao=null,carregado=false,sujo=false,tSave=null,MODO='jogo';const ROW='jogo_nicolas';
+const lsKey=()=>sessao?'pomarNicolas.v2:'+sessao.user.id:'pomarNicolas.v2';
 let paiAte=0;
+const mCPF=v=>{const d=v.replace(/\D/g,'').slice(0,11);return d.replace(/^(\d{3})(\d)/,'$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/,'.$1-$2')};
+const mCel=v=>{const d=v.replace(/\D/g,'').slice(0,11);return d.length>10?d.replace(/^(\d{2})(\d{5})(\d{0,4}).*/,'($1) $2-$3'):d.length>6?d.replace(/^(\d{2})(\d{4})(\d{0,4}).*/,'($1) $2-$3'):d.length>2?d.replace(/^(\d{2})(\d*)/,'($1) $2'):d};
+const cpfValido=c=>{c=c.replace(/\D/g,'');if(c.length!==11||/^(\d)\1+$/.test(c))return false;for(let t=9;t<11;t++){let sm=0;for(let i=0;i<t;i++)sm+=c[i]*(t+1-i);if(((sm*10)%11)%10!=c[t])return false}return true};
 function idadeDe(n){const [a,m,d]=n.split('-').map(Number),h=new Date();let i=h.getFullYear()-a;if(h.getMonth()+1<m||(h.getMonth()+1===m&&h.getDate()<d))i--;return Math.max(0,i)}
 function aniversario(){const n=S.cfg&&S.cfg.nasc;if(!n)return;const h=hoje();if(n.slice(5)!==h.slice(5)||S.aniv===h.slice(0,4))return;S.aniv=h.slice(0,4);S.moedas+=50;salvar();setTimeout(()=>{confete();toast(`Feliz aniversário, ${FN()}! Presente: 50 moedas.`)},800)}
-function migrar(){S.cfg=Object.assign({resp:'',email:'',cel:'',cpf:'',filho:'Nicolas',idade:8,nasc:''},S.cfg||{});if(!Array.isArray(S.metas)||!S.metas.length)S.metas=[{id:'m1',nome:(S.meta&&S.meta.nome)||'Bicicleta',preco:(S.meta&&S.meta.preco)||300,feita:''}];delete S.meta;if(!S.nivel)S.nivel=Math.min(20,1+Math.floor((S.acertos||0)/5));S.hab=S.hab||{};S.evol=S.evol||[];S.recorde=S.recorde||{}}
+function migrar(){S.cfg=Object.assign({resp:'',email:'',cel:'',cpf:'',filho:'Nicolas',idade:8,nasc:'',respNasc:''},S.cfg||{});if(!Array.isArray(S.metas)||!S.metas.length)S.metas=[{id:'m1',nome:(S.meta&&S.meta.nome)||'Bicicleta',preco:(S.meta&&S.meta.preco)||300,feita:''}];delete S.meta;if(!S.nivel)S.nivel=Math.min(20,1+Math.floor((S.acertos||0)/5));S.hab=S.hab||{};S.evol=S.evol||[];S.recorde=S.recorde||{}}
 migrar();
 let aba='vender',conta=null,resp='',fb=null,invTipo='seg',invValor=10;
 
 function salvar(){
  S.atualizado=Date.now();
- try{localStorage.setItem('pomarNicolas.v2',JSON.stringify(S))}catch(e){}
- if(!db||!carregado)return;
+ try{localStorage.setItem(lsKey(),JSON.stringify(S))}catch(e){}
+ if(!db||!carregado||!sessao)return;
  sujo=true;clearTimeout(tSave);
- tSave=setTimeout(async()=>{const{error}=await db.from('itens').upsert({id:ROW,t:'meta',mes:'jogo-nicolas',valor:1,descr:JSON.stringify(S)});setSync(error?'Não consegui salvar na nuvem agora':'Sincronizado entre celulares');sujo=false},700);
+ tSave=setTimeout(async()=>{const{error}=MODO==='jogo'?await db.from('jogo').upsert({user_id:sessao.user.id,dados:S,atualizado:S.atualizado}):await db.from('itens').upsert({id:ROW,t:'meta',mes:'jogo-nicolas',valor:1,descr:JSON.stringify(S)});setSync(error?'Não consegui salvar na nuvem agora':'Sincronizado entre celulares');sujo=false},700);
 }
 function setSync(t){const e=$('sync');if(e)e.textContent=t}
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
@@ -618,6 +622,7 @@ function painel(){
  abrir(`<h2>Área do responsável</h2>
  <div><h3>Cadastro</h3><p class="muted">Fica só neste aparelho e na sua conta. Não vai para o site público.</p>
  <label>Nome do responsável</label><input id="cR" autocomplete="name" autocapitalize="words" autocorrect="off" spellcheck="false" value="${esc(S.cfg.resp)}">
+ <label>Data de nascimento do responsável</label><input id="cRN" type="date" max="${hoje()}" value="${esc(S.cfg.respNasc||'')}">
  <label>Email</label><input id="cE" type="email" autocomplete="email" value="${esc(S.cfg.email)}">
  <label>Celular</label><input id="cC" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 91234-5678" value="${esc(S.cfg.cel)}">
  <label>CPF</label><input id="cP" inputmode="numeric" placeholder="000.000.000-00" value="${esc(S.cfg.cpf)}">
@@ -643,10 +648,10 @@ function painel(){
   if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('cErr').textContent='Email inválido.';return false}
   if($('cC').value&&so($('cC').value).length<10){$('cErr').textContent='Celular incompleto. Coloque o DDD.';return false}
   if(nasc&&nasc>hoje()){$('cErr').textContent='A data de aniversário não pode ser no futuro.';return false}
-  const novo={resp:$('cR').value.trim().slice(0,60),email:em.slice(0,80),cel:$('cC').value.trim(),cpf,filho:$('cF').value.trim().slice(0,30)||'Nicolas',nasc,idade:nasc?idadeDe(nasc):S.cfg.idade};
+  const novo={resp:$('cR').value.trim().slice(0,60),email:em.slice(0,80),cel:$('cC').value.trim(),cpf,filho:$('cF').value.trim().slice(0,30)||'Nicolas',nasc,respNasc:$('cRN').value,idade:nasc?idadeDe(nasc):S.cfg.idade};
   if(JSON.stringify(novo)===JSON.stringify(S.cfg)){if(!quieto)toast('Cadastro salvo!');return true}
   S.cfg=novo;$('cErr').textContent='Salvo!';salvar();render();if(!quieto)toast('Cadastro salvo!');return true};
- ['cR','cE','cC','cP','cF','cN'].forEach(id=>$(id).addEventListener('change',()=>salvarCad(true)));
+ ['cR','cRN','cE','cC','cP','cF','cN'].forEach(id=>$(id).addEventListener('change',()=>salvarCad(true)));
  $('cSave').onclick=()=>salvarCad(false);
  $('pX').onclick=()=>{if(salvarCad(true)!==false){rascunho=null;fechar()}};
  if($('pEntrar'))$('pEntrar').onclick=()=>{fechar();login()};
@@ -855,55 +860,81 @@ render();
 /* ---------- Nuvem (Supabase do app Meta do mês) ---------- */
 const C=window.APP_CONFIG||{};
 try{if(window.supabase&&C.SUPABASE_URL)db=window.supabase.createClient(C.SUPABASE_URL,C.SUPABASE_ANON_KEY)}catch(e){}
+const semTabela=e=>e&&(e.code==='42P01'||e.code==='PGRST205'||/does not exist|schema cache/i.test(e.message||''));
+const ehDono=()=>sessao&&C.ALLOWED_EMAIL&&sessao.user.email.toLowerCase()===C.ALLOWED_EMAIL.toLowerCase();
+async function lerItens(){const{data,error}=await db.from('itens').select('descr').eq('id',ROW).maybeSingle();if(error)return null;try{return data&&data.descr?JSON.parse(data.descr):null}catch(e){return null}}
 async function puxar(){
  if(!db||!sessao||sujo)return;
- const{data,error}=await db.from('itens').select('descr').eq('id',ROW).maybeSingle();
- if(error){setSync('Não consegui conectar à nuvem');return}
+ let r=null;
+ if(MODO==='jogo'){const{data,error}=await db.from('jogo').select('dados').eq('user_id',sessao.user.id).maybeSingle();
+  if(semTabela(error)){MODO='itens'}else if(error){setSync('Não consegui conectar à nuvem');return}else{r=data&&data.dados;if(!r&&!carregado&&ehDono())r=await lerItens()}}
+ if(MODO==='itens'){if(!ehDono()){setSync('A nuvem ainda não foi preparada para outras contas');carregado=false;return}r=await lerItens()}
  const primeira=!carregado;carregado=true;
- let r=null;try{r=data&&data.descr?JSON.parse(data.descr):null}catch(e){}
- if(r&&!sujo&&(r.atualizado||0)>(S.atualizado||0)){S=Object.assign(NOVO(),r);migrar();try{localStorage.setItem('pomarNicolas.v2',JSON.stringify(S))}catch(e){}conta=null;if(!$('modal').classList.contains('on'))render()}
- else if(primeira&&(!r||(r.atualizado||0)<(S.atualizado||0)))salvar();
+ if(r&&!sujo&&(r.atualizado||0)>(S.atualizado||0)){S=Object.assign(NOVO(),r);migrar();try{localStorage.setItem(lsKey(),JSON.stringify(S))}catch(e){}conta=null;if(!$('modal').classList.contains('on'))render()}
+ else if(primeira&&(!r||(r.atualizado||0)<=(S.atualizado||0)))salvar();
  if(primeira)render();
  setSync('Sincronizado entre celulares');
 }
+function carregarLocal(){
+ let l=null;try{l=localStorage.getItem(lsKey());if(!l&&ehDono())l=localStorage.getItem('pomarNicolas.v2')}catch(e){}
+ S=Object.assign(NOVO(),l?JSON.parse(l):{});
+ const md=(sessao&&sessao.user.user_metadata)||{};
+ if(!l){S.atualizado=0;S.cfg=Object.assign({},S.cfg||{},{resp:md.resp||'',email:sessao?sessao.user.email:'',cel:md.cel||'',cpf:md.cpf||'',respNasc:md.respNasc||'',filho:md.filho||'Nicolas',nasc:md.nasc||''})}
+ migrar();conta=null;
+}
 async function iniciarNuvem(){
  if(!db)return;
- const{data}=await db.auth.getSession();sessao=data&&data.session;render();
+ const{data}=await db.auth.getSession();sessao=data&&data.session;if(sessao)carregarLocal();render();
  if(sessao)puxar();else if(!$('tl').classList.contains('on'))login()
 }
 let tlModo='entrar';
 function login(){if(!db){toast('Sem conexão com a nuvem');return}tlTela('entrar');$('tl').classList.add('on')}
 function tlTela(m,msg){
- tlModo=m;const em=esc(($('tlE')&&$('tlE').value)||S.cfg.email||C.ALLOWED_EMAIL||'');
- const T2={entrar:['Entrar','Entre com seu email e senha de responsável.','Entrar'],criar:['Criar conta','Crie a senha do responsável. Use pelo menos 6 caracteres.','Criar conta'],esqueci:['Esqueci a senha','Mandamos um link para o seu email para criar uma senha nova.','Enviar link'],nova:['Nova senha','Digite a senha nova do responsável.','Salvar senha']}[m];
+ const em=m==='criar'?'':esc(($('tlE')&&tlModo!=='criar'&&$('tlE').value)||S.cfg.email||C.ALLOWED_EMAIL||'');tlModo=m;
+ const T2={entrar:['Entrar','Entre com seu email e senha de responsável.','Entrar'],criar:['Criar conta','Cada conta é de uma família e não mexe nas outras. Preencha os dados e crie a senha (pelo menos 6 caracteres).','Criar conta'],esqueci:['Esqueci a senha','Mandamos um link para o seu email para criar uma senha nova.','Enviar link'],nova:['Nova senha','Digite a senha nova do responsável.','Salvar senha']}[m];
  $('tlBox').innerHTML=`<h2>${T2[0]}</h2><p class="muted">${T2[1]}</p><form id="tlF">
+ ${m==='criar'?`<h3 style="margin-top:8px">Responsável</h3><label>Nome completo</label><input id="suR" autocomplete="name" autocapitalize="words" autocorrect="off" spellcheck="false">`:''}
  ${m!=='nova'?`<label>Email</label><input id="tlE" type="email" autocomplete="username" value="${em}">`:''}
+ ${m==='criar'?`<label>Celular</label><input id="suC" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 91234-5678">
+ <label>Data de nascimento</label><input id="suRN" type="date" max="${hoje()}">
+ <label>CPF</label><input id="suP" inputmode="numeric" placeholder="000.000.000-00">
+ <h3 style="margin-top:12px">Filho(a)</h3><label>Nome</label><input id="suF" autocapitalize="words" autocorrect="off" spellcheck="false">
+ <label>Data de nascimento</label><input id="suN" type="date" max="${hoje()}">
+ <h3 style="margin-top:12px">Senha</h3>`:''}
  ${m!=='esqueci'?`<label>Senha</label><input id="tlS" type="password" autocomplete="${m==='entrar'?'current-password':'new-password'}">`:''}
  ${m==='criar'||m==='nova'?`<label>Repita a senha</label><input id="tlS2" type="password" autocomplete="new-password">`:''}
  <p class="muted" id="tlM">${esc(msg||'')}</p><button class="big" style="width:100%">${T2[2]}</button></form>
  <div class="row" style="justify-content:center;margin-top:10px">${m==='entrar'?`<button class="ghost" data-tl="criar">Criar conta</button><button class="ghost" data-tl="esqueci">Esqueci a senha</button>`:m==='nova'?'':`<button class="ghost" data-tl="entrar">Voltar para entrar</button>`}</div>`;
  $('tlBox').querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>tlTela(b.dataset.tl));
+ if(m==='criar'){$('suP').oninput=e=>{e.target.value=mCPF(e.target.value)};$('suC').oninput=e=>{e.target.value=mCel(e.target.value)}}
+ if(m!=='entrar')$('tl').scrollTop=0;
  $('tlF').onsubmit=async e=>{e.preventDefault();const M=$('tlM'),email=$('tlE')?$('tlE').value.trim().toLowerCase():'',pw=$('tlS')?$('tlS').value:'';
   const volta=location.origin+location.pathname;
   if((m==='criar'||m==='nova')&&(pw.length<6||pw!==$('tlS2').value)){M.textContent=pw.length<6?'A senha precisa ter pelo menos 6 caracteres.':'As duas senhas não são iguais.';return}
   if(m!=='nova'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){M.textContent='Digite um email válido.';return}
+  let meta=null;
+  if(m==='criar'){const v=id=>$(id).value.trim();meta={resp:v('suR').slice(0,60),cel:v('suC'),respNasc:v('suRN'),cpf:v('suP'),filho:v('suF').slice(0,30),nasc:v('suN')};
+   const falta=[['resp','o nome completo'],['cel','o celular'],['respNasc','a sua data de nascimento'],['cpf','o CPF'],['filho','o nome do filho(a)'],['nasc','a data de nascimento do filho(a)']].find(([k])=>!meta[k]);
+   if(falta){M.textContent='Falta preencher '+falta[1]+'.';return}
+   if(!cpfValido(meta.cpf)){M.textContent='CPF inválido. Confira os números.';return}
+   if(meta.cel.replace(/\D/g,'').length<10){M.textContent='Celular incompleto. Coloque o DDD.';return}}
   M.textContent='Aguarde…';
   if(m==='entrar'){const{data,error}=await db.auth.signInWithPassword({email,password:pw});
    if(error){M.textContent=/confirm/i.test(error.message)?'Falta confirmar o email: abra o link que chegou no seu email e tente de novo.':/invalid/i.test(error.message)?'Email ou senha incorretos. Se ainda não tem senha, toque em Criar conta.':'Erro: '+error.message;return}
    entrou(data.session);return}
-  if(m==='criar'){const{data,error}=await db.auth.signUp({email,password:pw,options:{emailRedirectTo:volta}});
+  if(m==='criar'){const{data,error}=await db.auth.signUp({email,password:pw,options:{emailRedirectTo:volta,data:meta}});
    if(error){M.textContent=/registered|exists/i.test(error.message)?'Esse email já tem conta. Toque em Esqueci a senha.':'Erro: '+error.message;return}
    if(data.session){entrou(data.session);return}
-   tlTela('entrar','Conta criada! Abra o email de confirmação que enviamos, toque no link e depois entre aqui com a senha nova.');return}
+   tlTela('entrar','Conta criada! Abra o email de confirmação que enviamos para '+email+', toque no link e depois entre aqui com a senha.');return}
   if(m==='esqueci'){const{error}=await db.auth.resetPasswordForEmail(email,{redirectTo:volta});
    M.textContent=error?'Erro: '+error.message:'Pronto! Abra o link no seu email neste celular para criar a senha nova.';return}
   if(m==='nova'){const{data,error}=await db.auth.updateUser({password:pw});if(error){M.textContent='Erro: '+error.message;return}
    const{data:d2}=await db.auth.getSession();entrou(d2&&d2.session);toast('Senha nova salva!')}
  };
 }
-function entrou(se){sessao=se;carregado=false;$('tl').classList.remove('on');history.replaceState(null,'',location.pathname);render();puxar();toast('Pronto! Agora sincroniza entre celulares.')}
+function entrou(se){sessao=se;carregado=false;MODO='jogo';carregarLocal();$('tl').classList.remove('on');history.replaceState(null,'',location.pathname);render();puxar();toast('Pronto! Agora sincroniza entre celulares.')}
 db&&db.auth.onAuthStateChange((ev,se)=>{if(ev==='PASSWORD_RECOVERY'){$('tl').classList.add('on');tlTela('nova')}else if(ev==='SIGNED_IN'&&se&&!sessao&&tlModo!=='nova'){entrou(se)}});
-async function sair(){try{await db.auth.signOut()}catch(e){}sessao=null;carregado=false;paiAte=0;render();login()}
+async function sair(){try{await db.auth.signOut()}catch(e){}sessao=null;carregado=false;paiAte=0;S=NOVO();migrar();render();login()}
 setInterval(puxar,20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)puxar()});
 iniciarNuvem();

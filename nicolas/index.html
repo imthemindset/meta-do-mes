@@ -157,6 +157,7 @@ input{font:inherit;font-size:18px;width:100%;padding:10px 12px;border-radius:12p
 .tl h2{font-size:28px;margin-bottom:4px}
 .pf{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;margin-bottom:8px}
 .pf .av{width:56px;height:56px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-size:26px;font-weight:800;color:#1a1200}
+input[type=date]{min-height:48px;-webkit-appearance:none;appearance:none;text-align:left}
 .sync{font-size:12px;opacity:.7;text-align:center;margin:4px 0 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -353,7 +354,9 @@ let S=NOVO();
 try{const l=localStorage.getItem('pomarNicolas.v2');if(l)S=Object.assign(NOVO(),JSON.parse(l))}catch(e){}
 let db=null,sessao=null,carregado=false,sujo=false,tSave=null;const ROW='jogo_nicolas';
 let paiAte=0;
-function migrar(){S.cfg=Object.assign({resp:'',email:'',cel:'',cpf:'',filho:'Nicolas',idade:8},S.cfg||{});if(!Array.isArray(S.metas)||!S.metas.length)S.metas=[{id:'m1',nome:(S.meta&&S.meta.nome)||'Bicicleta',preco:(S.meta&&S.meta.preco)||300,feita:''}];delete S.meta;if(!S.nivel)S.nivel=Math.min(20,1+Math.floor((S.acertos||0)/5));S.hab=S.hab||{};S.evol=S.evol||[];S.recorde=S.recorde||{}}
+function idadeDe(n){const [a,m,d]=n.split('-').map(Number),h=new Date();let i=h.getFullYear()-a;if(h.getMonth()+1<m||(h.getMonth()+1===m&&h.getDate()<d))i--;return Math.max(0,i)}
+function aniversario(){const n=S.cfg&&S.cfg.nasc;if(!n)return;const h=hoje();if(n.slice(5)!==h.slice(5)||S.aniv===h.slice(0,4))return;S.aniv=h.slice(0,4);S.moedas+=50;salvar();setTimeout(()=>{confete();toast(`Feliz aniversário, ${FN()}! Presente: 50 moedas.`)},800)}
+function migrar(){S.cfg=Object.assign({resp:'',email:'',cel:'',cpf:'',filho:'Nicolas',idade:8,nasc:''},S.cfg||{});if(!Array.isArray(S.metas)||!S.metas.length)S.metas=[{id:'m1',nome:(S.meta&&S.meta.nome)||'Bicicleta',preco:(S.meta&&S.meta.preco)||300,feita:''}];delete S.meta;if(!S.nivel)S.nivel=Math.min(20,1+Math.floor((S.acertos||0)/5));S.hab=S.hab||{};S.evol=S.evol||[];S.recorde=S.recorde||{}}
 migrar();
 let aba='vender',conta=null,resp='',fb=null,invTipo='seg',invValor=10;
 
@@ -464,7 +467,7 @@ function virouSemana(){
  S.sem={n:w.n+1,k:semK(),rend:0,ac:0,ganho:0,ini:w.fim};salvar();return w;
 }
 function render(){
- const vw=virouSemana();if(vw)setTimeout(()=>semana(vw),400);
+ aniversario();const vw=virouSemana();if(vw)setTimeout(()=>semana(vw),400);
  const t=T[S.tema];document.body.dataset.t=S.tema;const nm=t.nome.replace('Nicolas',FN());$('titulo').textContent=nm;document.title=nm;
  $('temas').innerHTML=Object.keys(T).map(k=>`<button data-tema="${k}" aria-label="Tema ${k}" aria-pressed="${S.tema===k}">${spr(k,k==='espaco'?'arr':'med')}</button>`).join('');
  $('scene').innerHTML=scene(S.tema,S.inv);
@@ -586,7 +589,7 @@ function fechar(){$('modal').classList.remove('on')}
 function perfil(){
  const temConta=typeof login==='function';const L=nivel();
  abrir(`<h2>Perfil</h2>
- <div class="pf"><div class="av">${esc(FN().slice(0,1).toUpperCase())}</div><div><b style="font-size:20px">${esc(FN())}</b><div class="muted">${S.cfg.idade?esc(S.cfg.idade)+' anos · ':''}Nível ${L} · ${titulo(L)}</div></div></div>
+ <div class="pf"><div class="av">${esc(FN().slice(0,1).toUpperCase())}</div><div><b style="font-size:20px">${esc(FN())}</b><div class="muted">${(S.cfg.nasc?idadeDe(S.cfg.nasc):S.cfg.idade)?esc(S.cfg.nasc?idadeDe(S.cfg.nasc):S.cfg.idade)+' anos · ':''}Nível ${L} · ${titulo(L)}</div></div></div>
  <div class="mov"><span>Responsável</span><b>${esc(S.cfg.resp||'não preenchido')}</b></div>
  <div class="mov"><span>Conta</span><b>${temConta?(sessao?esc(sessao.user.email):'não conectada'):'conta do Claude'}</b></div>
  <p class="muted">${temConta?(sessao?'O jogo está sincronizado entre os celulares.':'O jogo está salvo só neste celular.'):'O jogo sincroniza pela sua conta do Claude.'}</p>
@@ -614,13 +617,13 @@ function painel(){
  const ms=rascunho||S.metas.map(m=>Object.assign({},m));rascunho=ms;
  abrir(`<h2>Área do responsável</h2>
  <div><h3>Cadastro</h3><p class="muted">Fica só neste aparelho e na sua conta. Não vai para o site público.</p>
- <label>Nome do responsável</label><input id="cR" autocomplete="name" value="${esc(S.cfg.resp)}">
+ <label>Nome do responsável</label><input id="cR" autocomplete="name" autocapitalize="words" autocorrect="off" spellcheck="false" value="${esc(S.cfg.resp)}">
  <label>Email</label><input id="cE" type="email" autocomplete="email" value="${esc(S.cfg.email)}">
  <label>Celular</label><input id="cC" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 91234-5678" value="${esc(S.cfg.cel)}">
  <label>CPF</label><input id="cP" inputmode="numeric" placeholder="000.000.000-00" value="${esc(S.cfg.cpf)}">
- <label>Nome do filho(a)</label><input id="cF" value="${esc(S.cfg.filho)}">
- <label>Idade</label><input id="cI" inputmode="numeric" value="${esc(S.cfg.idade)}">
- <p class="muted" id="cErr"></p><button class="big" id="cSave">Salvar cadastro</button></div>
+ <label>Nome do filho(a)</label><input id="cF" autocapitalize="words" autocorrect="off" spellcheck="false" value="${esc(S.cfg.filho)}">
+ <label>Data de aniversário do filho(a)</label><input id="cN" type="date" max="${hoje()}" value="${esc(S.cfg.nasc||'')}"><p class="muted" style="margin:2px 0 0">${S.cfg.nasc?'Idade: '+idadeDe(S.cfg.nasc)+' anos':''}</p>
+ <p class="muted" id="cErr">As mudanças são salvas sozinhas.</p><button class="big" id="cSave">Salvar cadastro</button></div>
  <div class="sec"><h3>Conta do responsável</h3>${typeof login==='function'?(sessao?`<p class="muted">Conectado como ${esc(sessao.user.email)}. O jogo aparece igual em todos os celulares.</p><button class="ghost" id="pSair">Sair da conta</button>`:`<p class="muted">Entre com seu email e senha para o jogo aparecer igual em todos os celulares.</p><button class="big" id="pEntrar">Entrar</button>`):'<p class="muted">O jogo sincroniza pela sua conta do Claude.</p>'}</div>
  <div class="sec"><h3>Metas de ${esc(FN())}</h3><p class="muted">Ele junta moedas para a primeira meta da lista. Quando conquista, passa para a próxima.</p>
  ${ms.map((m,i)=>m.feita?`<div class="mov"><span>✔ ${esc(m.nome)} (${fmt(m.preco)})</span><b class="up">conquistada</b></div>`:`<div class="mrow"><label style="margin:0">Nome<input id="mN${i}" value="${esc(m.nome)}" maxlength="40"></label><label style="margin:0">Moedas<input id="mP${i}" inputmode="numeric" value="${m.preco}"></label><button class="ghost" data-mdel="${i}" aria-label="Apagar meta" style="padding:0">✕</button></div>`).join('')}
@@ -630,17 +633,22 @@ function painel(){
  <div class="row" style="margin-top:8px"><button class="big" id="aSave">Salvar ajustes</button><button class="ghost" id="fReset">Recomeçar o jogo</button></div></div>
  <div class="sec"><button class="ghost" id="pX" style="width:100%">Fechar</button></div>`);
  const ler=()=>ms.forEach((m,i)=>{if(!m.feita&&$('mN'+i)){m.nome=$('mN'+i).value.trim().slice(0,40);m.preco=parseInt($('mP'+i).value,10)||0}});
- $('pX').onclick=()=>{rascunho=null;fechar()};
+
  const so=v=>v.replace(/\D/g,'');
  $('cP').oninput=e=>{const d=so(e.target.value).slice(0,11);e.target.value=d.replace(/^(\d{3})(\d)/,'$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/,'$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/,'.$1-$2')};
  $('cC').oninput=e=>{const d=so(e.target.value).slice(0,11);e.target.value=d.length>10?d.replace(/^(\d{2})(\d{5})(\d{0,4}).*/,'($1) $2-$3'):d.length>6?d.replace(/^(\d{2})(\d{4})(\d{0,4}).*/,'($1) $2-$3'):d.length>2?d.replace(/^(\d{2})(\d*)/,'($1) $2'):d};
  const cpfOk=c=>{c=so(c);if(c.length!==11||/^(\d)\1+$/.test(c))return false;for(let t=9;t<11;t++){let sm=0;for(let i=0;i<t;i++)sm+=c[i]*(t+1-i);if(((sm*10)%11)%10!=c[t])return false}return true};
- $('cSave').onclick=()=>{const cpf=$('cP').value.trim(),em=$('cE').value.trim(),id=parseInt($('cI').value,10);
-  if(cpf&&!cpfOk(cpf)){$('cErr').textContent='CPF inválido. Confira os números.';return}
-  if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('cErr').textContent='Email inválido.';return}
-  if($('cC').value&&so($('cC').value).length<10){$('cErr').textContent='Celular incompleto. Coloque o DDD.';return}
-  S.cfg={resp:$('cR').value.trim().slice(0,60),email:em.slice(0,80),cel:$('cC').value.trim(),cpf,filho:$('cF').value.trim().slice(0,30)||'Nicolas',idade:id>0&&id<19?id:8};
-  $('cErr').textContent='';salvar();render();toast('Cadastro salvo!')};
+ const salvarCad=quieto=>{const cpf=$('cP').value.trim(),em=$('cE').value.trim(),nasc=$('cN').value;
+  if(cpf&&!cpfOk(cpf)){$('cErr').textContent='CPF inválido. Confira os números.';return false}
+  if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('cErr').textContent='Email inválido.';return false}
+  if($('cC').value&&so($('cC').value).length<10){$('cErr').textContent='Celular incompleto. Coloque o DDD.';return false}
+  if(nasc&&nasc>hoje()){$('cErr').textContent='A data de aniversário não pode ser no futuro.';return false}
+  const novo={resp:$('cR').value.trim().slice(0,60),email:em.slice(0,80),cel:$('cC').value.trim(),cpf,filho:$('cF').value.trim().slice(0,30)||'Nicolas',nasc,idade:nasc?idadeDe(nasc):S.cfg.idade};
+  if(JSON.stringify(novo)===JSON.stringify(S.cfg)){if(!quieto)toast('Cadastro salvo!');return true}
+  S.cfg=novo;$('cErr').textContent='Salvo!';salvar();render();if(!quieto)toast('Cadastro salvo!');return true};
+ ['cR','cE','cC','cP','cF','cN'].forEach(id=>$(id).addEventListener('change',()=>salvarCad(true)));
+ $('cSave').onclick=()=>salvarCad(false);
+ $('pX').onclick=()=>{if(salvarCad(true)!==false){rascunho=null;fechar()}};
  if($('pEntrar'))$('pEntrar').onclick=()=>{fechar();login()};
  if($('pSair'))$('pSair').onclick=()=>{fechar();sair()};
  $('mAdd').onclick=()=>{ler();ms.push({id:'m'+Date.now().toString(36),nome:'',preco:100,feita:''});painel();const k=ms.length-1;setTimeout(()=>$('mN'+k)&&$('mN'+k).focus(),60)};

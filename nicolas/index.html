@@ -166,7 +166,7 @@ input[type=date]{min-height:48px;-webkit-appearance:none;appearance:none;text-al
 </head>
 <body data-t="pomar">
 <header>
-  <div class="top"><h1 id="titulo">Pomar do Nicolas</h1><div class="temas" id="temas"></div><button class="lock" id="btnPai" aria-label="Perfil e configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+  <div class="top"><h1 id="titulo">Pomar</h1><div class="temas" id="temas"></div><button class="lock" id="btnPai" aria-label="Perfil e configurações"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
   <div class="scene" id="scene"></div>
 </header>
 <div class="hud">
@@ -360,7 +360,7 @@ const mCel=v=>{const d=v.replace(/\D/g,'').slice(0,11);return d.length>10?d.repl
 const cpfValido=c=>{c=c.replace(/\D/g,'');if(c.length!==11||/^(\d)\1+$/.test(c))return false;for(let t=9;t<11;t++){let sm=0;for(let i=0;i<t;i++)sm+=c[i]*(t+1-i);if(((sm*10)%11)%10!=c[t])return false}return true};
 function idadeDe(n){const [a,m,d]=n.split('-').map(Number),h=new Date();let i=h.getFullYear()-a;if(h.getMonth()+1<m||(h.getMonth()+1===m&&h.getDate()<d))i--;return Math.max(0,i)}
 function aniversario(){const n=S.cfg&&S.cfg.nasc;if(!n)return;const h=hoje();if(n.slice(5)!==h.slice(5)||S.aniv===h.slice(0,4))return;S.aniv=h.slice(0,4);S.moedas+=50;salvar();setTimeout(()=>{confete();toast(`Feliz aniversário, ${FN()}! Presente: 50 moedas.`)},800)}
-function migrar(){S.cfg=Object.assign({resp:'',email:'',cel:'',cpf:'',filho:'Nicolas',idade:8,nasc:'',respNasc:''},S.cfg||{});if(!Array.isArray(S.metas)||!S.metas.length)S.metas=[{id:'m1',nome:(S.meta&&S.meta.nome)||'Bicicleta',preco:(S.meta&&S.meta.preco)||300,feita:''}];delete S.meta;if(!S.nivel)S.nivel=Math.min(20,1+Math.floor((S.acertos||0)/5));S.hab=S.hab||{};S.evol=S.evol||[];S.recorde=S.recorde||{}}
+function migrar(){S.cfg=Object.assign({resp:'',email:'',cel:'',cpf:'',filho:'',idade:8,nasc:'',respNasc:''},S.cfg||{});if(!Array.isArray(S.metas)||!S.metas.length)S.metas=[{id:'m1',nome:(S.meta&&S.meta.nome)||'Bicicleta',preco:(S.meta&&S.meta.preco)||300,feita:''}];delete S.meta;if(!S.nivel)S.nivel=Math.min(20,1+Math.floor((S.acertos||0)/5));S.hab=S.hab||{};S.evol=S.evol||[];S.recorde=S.recorde||{}}
 migrar();
 let aba='vender',conta=null,resp='',fb=null,invTipo='seg',invValor=10;
 
@@ -381,7 +381,7 @@ const nivel=()=>S.nivel||1;
 const MAXL=1200,POR=5;
 const TIT=[[1,'Aprendiz'],[5,'Vendedor'],[10,'Comerciante'],[20,'Empreendedor'],[40,'Investidor'],[80,'Empresário'],[150,'Investidor esperto'],[300,'Magnata'],[600,'Lenda das finanças'],[1000,'Sábio dos investimentos']];
 const titulo=L=>TIT.filter(x=>x[0]<=L).pop()[1];
-const FN=()=>(S.cfg&&S.cfg.filho)||'Nicolas';
+const FN=()=>(S.cfg&&S.cfg.filho)||'Craque';
 const LIB={soma:1,troco:3,mult:4,div:7,metade:8,mult2:10,pct:12,juros:14,duas:16};
 const HAB={soma:'Somar',troco:'Troco (subtrair)',mult:'Multiplicar',mult2:'Multiplicar',div:'Dividir',metade:'Metade e porcentagem',pct:'Metade e porcentagem',juros:'Juros',duas:'Contas de duas etapas'};
 const HABL=[['Somar',1],['Troco (subtrair)',3],['Multiplicar',4],['Dividir',7],['Metade e porcentagem',8],['Juros',14],['Contas de duas etapas',16]];
@@ -648,7 +648,7 @@ function painel(){
   if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('cErr').textContent='Email inválido.';return false}
   if($('cC').value&&so($('cC').value).length<10){$('cErr').textContent='Celular incompleto. Coloque o DDD.';return false}
   if(nasc&&nasc>hoje()){$('cErr').textContent='A data de aniversário não pode ser no futuro.';return false}
-  const novo={resp:$('cR').value.trim().slice(0,60),email:em.slice(0,80),cel:$('cC').value.trim(),cpf,filho:$('cF').value.trim().slice(0,30)||'Nicolas',nasc,respNasc:$('cRN').value,idade:nasc?idadeDe(nasc):S.cfg.idade};
+  const novo={resp:$('cR').value.trim().slice(0,60),email:em.slice(0,80),cel:$('cC').value.trim(),cpf,filho:$('cF').value.trim().slice(0,30),nasc,respNasc:$('cRN').value,idade:nasc?idadeDe(nasc):S.cfg.idade};
   if(JSON.stringify(novo)===JSON.stringify(S.cfg)){if(!quieto)toast('Cadastro salvo!');return true}
   S.cfg=novo;$('cErr').textContent='Salvo!';salvar();render();if(!quieto)toast('Cadastro salvo!');return true};
  ['cR','cRN','cE','cC','cP','cF','cN'].forEach(id=>$(id).addEventListener('change',()=>salvarCad(true)));
@@ -879,7 +879,7 @@ function carregarLocal(){
  let l=null;try{l=localStorage.getItem(lsKey());if(!l&&ehDono())l=localStorage.getItem('pomarNicolas.v2')}catch(e){}
  S=Object.assign(NOVO(),l?JSON.parse(l):{});
  const md=(sessao&&sessao.user.user_metadata)||{};
- if(!l){S.atualizado=0;S.cfg=Object.assign({},S.cfg||{},{resp:md.resp||'',email:sessao?sessao.user.email:'',cel:md.cel||'',cpf:md.cpf||'',respNasc:md.respNasc||'',filho:md.filho||'Nicolas',nasc:md.nasc||''})}
+ if(!l){S.atualizado=0;S.cfg=Object.assign({},S.cfg||{},{resp:md.resp||'',email:sessao?sessao.user.email:'',cel:md.cel||'',cpf:md.cpf||'',respNasc:md.respNasc||'',filho:md.filho||'',nasc:md.nasc||''})}
  migrar();conta=null;
 }
 async function iniciarNuvem(){

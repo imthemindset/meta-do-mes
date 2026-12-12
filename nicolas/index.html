@@ -14,7 +14,7 @@ body{margin:0;font:17px/1.4 "Baloo 2",system-ui,sans-serif;overflow-x:clip;backg
 body[data-t=pomar]{--sky:#9fdcff;--sky2:#d8f2ff;--ground:#4fae3b;--bg:#eaf7e2;--ink:#1c2a17;--panel:#fff;--line:#cfe5c4;--acc:#ff8a00;--acc2:#e0453a;--deep:#2e7a23;--soft:#f3fbee}
 body[data-t=futebol]{--sky:#1f9a4a;--sky2:#41b866;--ground:#167a39;--bg:#e8f5ec;--ink:#0f2216;--panel:#fff;--line:#c8e3d1;--acc:#ffc400;--acc2:#1c4fd8;--deep:#0d5a2a;--soft:#f1faf4}
 body[data-t=espaco]{--sky:#0b1440;--sky2:#1b2a6e;--ground:#5a4fa8;--bg:#0f1838;--ink:#eef1ff;--panel:#19245a;--line:#2d3b80;--acc:#ff7a3d;--acc2:#38d6ff;--deep:#8fa2ff;--soft:#141f4d}
-button{font:inherit;color:inherit;border:0;cursor:pointer;border-radius:16px;min-height:44px}
+button{font:inherit;color:inherit;border:0;cursor:pointer;touch-action:manipulation;border-radius:16px;min-height:44px}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
 h1,h2,h3{margin:0;line-height:1.05}
 header{background:linear-gradient(var(--sky),var(--sky2));padding:calc(10px + env(safe-area-inset-top)) 14px 0;position:relative;overflow:hidden}
@@ -96,6 +96,52 @@ input{font:inherit;font-size:18px;width:100%;padding:10px 12px;border-radius:12p
 .op{font-size:28px;font-weight:800;align-self:center;padding:0 2px}
 .qm{width:40px;height:40px;border:3px dashed var(--acc);border-radius:10px;display:grid;place-items:center;font-size:24px;font-weight:800;align-self:center}
 .mini{background:transparent;border:2px solid var(--line);font-size:14px;min-height:34px;padding:0 10px;border-radius:12px;font-weight:700}
+.lock{background:rgba(0,0,0,.18);min-height:44px;min-width:44px;border-radius:14px;display:grid;place-items:center;color:#fff}
+.lock svg{width:22px;height:22px}
+.pinD{display:flex;gap:12px;justify-content:center;margin:10px 0}
+.pinD i{width:18px;height:18px;border-radius:50%;border:3px solid var(--ink);display:block}
+.pinD i.on{background:var(--ink)}
+.shake{animation:shk .35s}
+@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.mrow{display:grid;grid-template-columns:minmax(0,1fr) 88px 44px;gap:6px;align-items:end;margin-bottom:6px}
+.mrow input{padding:8px 10px;font-size:16px}
+.sec{border-top:2px dashed var(--line);margin-top:14px;padding-top:10px}
+.lad{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:4px;margin:8px 0}
+.lad i{height:22px;border-radius:6px;background:var(--soft);border:2px solid var(--line);font-style:normal;font-size:12px;display:grid;place-items:center;font-weight:800}
+.lad i.on{background:var(--acc);border-color:transparent;color:#1a1200}
+.lad i.cur{outline:3px solid var(--acc2)}
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.cmp div{background:var(--soft);border-radius:14px;padding:8px 10px;border:2px solid var(--line)}
+.cmp b{display:block;font-size:20px}
+.hab{padding:6px 0;border-top:1px solid var(--line)}
+.hab .row{justify-content:space-between}
+.tagL{font-size:13px;font-weight:800;border-radius:8px;padding:0 8px;background:var(--soft);border:2px solid var(--line)}
+.tagL.cr{background:var(--acc);border-color:transparent;color:#1a1200}
+.mg{position:fixed;inset:0;z-index:15;background:var(--bg);display:none;flex-direction:column;height:100dvh;padding-top:env(safe-area-inset-top)}
+.mg.on{display:flex}
+.mgtop{display:flex;align-items:center;gap:8px;padding:8px 12px}
+.mgtop .tm{flex:1;height:14px;background:var(--soft);border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.mgtop .tm i{display:block;height:100%;background:var(--acc2)}
+.mgtop b{font-size:22px;min-width:42px;text-align:center}
+.arena{position:relative;flex:1 1 auto;min-height:190px;overflow:hidden;touch-action:none;margin:0 10px;border-radius:20px;user-select:none;-webkit-user-select:none}
+.arena .hint{position:absolute;left:0;right:0;top:8px;text-align:center;font-weight:800;font-size:17px;color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.6);pointer-events:none;z-index:6}
+.arena .big3{position:absolute;inset:0;display:grid;place-items:center;font-size:72px;font-weight:800;color:#fff;text-shadow:0 4px 8px rgba(0,0,0,.5);pointer-events:none;z-index:7}
+.drag{position:absolute;touch-action:none;z-index:4}
+.drag.pronto{filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 6px var(--acc));animation:pul 1s infinite}
+@keyframes pul{50%{transform:scale(1.08)}}
+.mgq{padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
+.mgeq{display:flex;align-items:center;justify-content:center;gap:10px;font-size:30px;font-weight:800;min-height:48px}
+.mgeq span{min-width:76px;border:3px dashed var(--acc);border-radius:12px;text-align:center;padding:0 8px;min-height:44px}
+.mgq .pad button{min-height:46px;font-size:24px}
+.mgfim{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;z-index:8;background:rgba(0,0,0,.45);color:#fff}
+.mgfim>div{background:var(--panel);color:var(--ink);border-radius:22px;padding:18px;max-width:340px}
+.flame{position:absolute;left:50%;bottom:-34px;width:24px;height:40px;margin-left:-12px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:radial-gradient(#fff6b0,#ffc400 40%,#ff5a1f 75%);display:none;animation:fl .12s infinite alternate}
+.fogo .flame{display:block}
+@keyframes fl{to{transform:scaleY(1.35) scaleX(.85)}}
+.smoke{position:absolute;width:26px;height:26px;border-radius:50%;background:rgba(230,230,240,.85);pointer-events:none;z-index:3;animation:smk 1.4s ease-out forwards}
+@keyframes smk{to{transform:translate(var(--dx),-10px) scale(3.2);opacity:0}}
+.keeper{position:absolute;top:6px;height:44px;width:22%;animation:kp var(--kv,1.8s) ease-in-out infinite alternate}
+@keyframes kp{from{left:0}to{left:78%}}
 .sync{font-size:12px;opacity:.7;text-align:center;margin:4px 0 0}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -104,7 +150,7 @@ input{font:inherit;font-size:18px;width:100%;padding:10px 12px;border-radius:12p
 </head>
 <body data-t="pomar">
 <header>
-  <div class="top"><h1 id="titulo">Pomar do Nicolas</h1><div class="temas" id="temas"></div></div>
+  <div class="top"><h1 id="titulo">Pomar do Nicolas</h1><div class="temas" id="temas"></div><button class="lock" id="btnPai" aria-label="Área do responsável"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button></div>
   <div class="scene" id="scene"></div>
 </header>
 <div class="hud">
@@ -114,6 +160,12 @@ input{font:inherit;font-size:18px;width:100%;padding:10px 12px;border-radius:12p
 </div>
 <main id="main"><div class="card"><p>Carregando o jogo…</p></div></main>
 <nav id="nav"></nav>
+<div class="mg" id="mg">
+ <div class="mgtop"><button class="ghost" id="mgX" aria-label="Sair do desafio">Sair</button><div class="tm"><i id="mgT"></i></div><b id="mgS">0</b></div>
+ <div class="arena" id="arena"></div>
+ <div class="mgq"><div class="mgeq"><div id="mgQ"></div><span id="mgA"></span></div>
+ <div class="pad" id="mgPad"></div></div>
+</div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -134,17 +186,17 @@ const dm=k=>k.split('-').reverse().slice(0,2).join('/');
 const T={
  pomar:{nome:'Pomar do Nicolas',loja:'barraca de sucos',prod:[['um suco de laranja','sucos de laranja'],['uma limonada','limonadas'],['uma maçã do amor','maçãs do amor'],['uma salada de frutas','saladas de frutas'],['um picolé de uva','picolés de uva']],plantar:'Plantar',plantado:'plantado',colher:'Colher',
   inv:{seg:{n:'Laranjeira',d:'Cresce devagar, mas cresce todo dia. Nunca perde.'},med:{n:'Macieira',d:'Às vezes dá muitas maçãs, às vezes poucas. Na média cresce bem.'},arr:{n:'Coqueiro exótico',d:'Pode dar um monte de coco ou murchar. Ninguém sabe.'}},
-  obra:'sítio',pecas:['Cerca','Poço','Paredes do celeiro','Telhado do celeiro','Porta do celeiro','Torre do moinho','Pás do moinho','Jardim de flores'],
+  jogo:{n:'Frutas colhidas',verbo:'Colher frutas',dica:'Arraste a fruta até a cesta!',um:'fruta colhida'},obra:'sítio',pecas:['Cerca','Poço','Paredes do celeiro','Telhado do celeiro','Porta do celeiro','Torre do moinho','Pás do moinho','Jardim de flores'],
   temp:'Uma tempestade passou pelo pomar!',
   loja2:[['chapeu','Chapéu de palha',20],['regador','Regador dourado',45],['cachorro','Cachorro do sítio',90],['balanco','Balanço na árvore',150],['casa','Casa na árvore',300],['trator','Trator',500]]},
  futebol:{nome:'Clube do Nicolas',loja:'lojinha do estádio',prod:[['uma figurinha','figurinhas'],['uma pipoca','pipocas'],['uma camisa','camisas'],['uma bola','bolas'],['um ingresso','ingressos']],plantar:'Investir',plantado:'investido',colher:'Vender',
   inv:{seg:{n:'Escolinha de futebol',d:'Sempre tem aluno. Ganha pouquinho, todo dia.'},med:{n:'Loja de camisas',d:'Vende mais quando o time ganha. Na média vai bem.'},arr:{n:'Jogador novato',d:'Pode virar craque ou se machucar. É sorte.'}},
-  obra:'estádio',pecas:['Gramado','Traves','Arquibancada da esquerda','Arquibancada da direita','Refletores','Placar','Torcida','Bandeira do campeão'],
+  jogo:{n:'Gols',verbo:'Chutar a gol',dica:'Arraste a bola em direção ao gol e solte!',um:'gol'},obra:'estádio',pecas:['Gramado','Traves','Arquibancada da esquerda','Arquibancada da direita','Refletores','Placar','Torcida','Bandeira do campeão'],
   temp:'O time perdeu a final e todo mundo ficou triste!',
   loja2:[['chapeu','Boné do time',20],['regador','Garrafinha do time',45],['cachorro','Mascote',90],['balanco','Trave no quintal',150],['casa','Camarote',300],['trator','Ônibus do time',500]]},
  espaco:{nome:'Base Espacial do Nicolas',loja:'lanchonete espacial',prod:[['uma pedra lunar','pedras lunares'],['um suco de cometa','sucos de cometa'],['um sorvete de astronauta','sorvetes de astronauta'],['um mapa estelar','mapas estelares'],['um foguetinho','foguetinhos']],plantar:'Lançar',plantado:'em órbita',colher:'Trazer de volta',
   inv:{seg:{n:'Satélite',d:'Fica rodando a Terra e rende um pouquinho todo dia.'},med:{n:'Estação lunar',d:'Às vezes descobre minerais, às vezes não. Na média cresce.'},arr:{n:'Foguete experimental',d:'Pode achar um tesouro ou explodir. Muito arriscado.'}},
-  obra:'foguete',pecas:['Plataforma','Torre de lançamento','Motor','Corpo do foguete','Janela','Asas','Bico','Fogo! Pronto para decolar'],
+  jogo:{n:'Foguetes lançados',verbo:'Lançar foguetes',dica:'Arraste o foguete até a plataforma e solte!',um:'foguete lançado'},obra:'foguete',pecas:['Plataforma','Torre de lançamento','Motor','Corpo do foguete','Janela','Asas','Bico','Fogo! Pronto para decolar'],
   temp:'Uma chuva de meteoros atingiu a base!',
   loja2:[['chapeu','Disco voador',20],['regador','Telescópio',45],['cachorro','Cachorro astronauta',90],['balanco','Jetpack',150],['casa','Casa em Marte',300],['trator','Jipe lunar',500]]}
 };
@@ -276,11 +328,14 @@ const IC={
 };
 
 /* ---------- Estado ---------- */
-const NOVO=()=>({v:1,tema:'pomar',moedas:20,cofre:0,dia:1,vendasHoje:0,acertos:0,erros:0,seq:0,melhorSeq:0,inv:[],ganhoInv:0,meta:{nome:'Bicicleta',preco:300},conq:{},coisas:{},log:[],evento:null,tentacao:null,icones:true,sem:{n:1,k:semK(),rend:0,ac:0,ganho:0,ini:20},semanas:[],
+const NOVO=()=>({v:1,tema:'pomar',moedas:20,cofre:0,dia:1,vendasHoje:0,acertos:0,erros:0,seq:0,melhorSeq:0,inv:[],ganhoInv:0,metas:[{id:'m1',nome:'Bicicleta',preco:300,feita:''}],nivel:1,np:0,hab:{},evol:[],primeira:null,dificil:null,recorde:{},conq:{},coisas:{},log:[],evento:null,tentacao:null,icones:true,sem:{n:1,k:semK(),rend:0,ac:0,ganho:0,ini:20},semanas:[],
  real:{saldo:0,taxa:5,cotacao:100,mov:[],ultJuros:''},pin:'1234',atualizado:0});
 let S=NOVO();
 try{const l=localStorage.getItem('pomarNicolas.v2');if(l)S=Object.assign(NOVO(),JSON.parse(l))}catch(e){}
 let db=null,sessao=null,carregado=false,sujo=false,tSave=null;const ROW='jogo_nicolas';
+let paiAte=0;
+function migrar(){if(!Array.isArray(S.metas)||!S.metas.length)S.metas=[{id:'m1',nome:(S.meta&&S.meta.nome)||'Bicicleta',preco:(S.meta&&S.meta.preco)||300,feita:''}];delete S.meta;if(!S.nivel)S.nivel=Math.min(20,1+Math.floor((S.acertos||0)/5));S.hab=S.hab||{};S.evol=S.evol||[];S.recorde=S.recorde||{}}
+migrar();
 let aba='vender',conta=null,resp='',fb=null,invTipo='seg',invValor=10;
 
 function salvar(){
@@ -296,24 +351,43 @@ function logar(t){S.log.unshift({d:S.dia,t});S.log=S.log.slice(0,30)}
 function ganhar(k){if(!S.conq[k]){S.conq[k]=hoje();const c=CONQ.find(x=>x[0]===k);toast('Conquista: '+c[1]+'!')}}
 const totInv=()=>S.inv.reduce((a,x)=>a+x.val,0);
 const patri=()=>S.moedas+S.cofre+totInv();
-const nivel=()=>Math.min(6,1+Math.floor(S.acertos/8));
-
-/* ---------- Contas ---------- */
+const nivel=()=>S.nivel||1;
+const MAXL=20,POR=5;
+const LIB={soma:1,troco:3,mult:4,div:7,metade:8,mult2:10,pct:12,juros:14,duas:16};
+const HAB={soma:'Somar',troco:'Troco (subtrair)',mult:'Multiplicar',mult2:'Multiplicar',div:'Dividir',metade:'Metade e porcentagem',pct:'Metade e porcentagem',juros:'Juros',duas:'Contas de duas etapas'};
+const HABL=[['Somar',1],['Troco (subtrair)',3],['Multiplicar',4],['Dividir',7],['Metade e porcentagem',8],['Juros',14],['Contas de duas etapas',16]];
 function novaConta(){
  const t=T[S.tema],L=nivel(),n=pick(NOMES),pi=rnd(0,t.prod.length-1),P=t.prod[pi],s=P[0],pl=P[1],pi2=(pi+rnd(1,t.prod.length-1))%t.prod.length,s2=t.prod[pi2][0],cap=x=>x[0].toUpperCase()+x.slice(1);
- const tipos=['soma','mult'];if(L>=2)tipos.push('troco');if(L>=3)tipos.push('troco2','mult2');if(L>=4)tipos.push('div','metade');if(L>=5)tipos.push('pct','juros');if(L>=6)tipos.push('duas');
- const k=pick(tipos);let q,a,ex,V=[];const I=(i,tag)=>({i,tag}),O=o=>({o});
- if(k==='soma'){const m=L>=3?45:9,x=rnd(1,m),y=rnd(1,m);q=`${n} comprou ${s} por ${x} moedas e ${s2} por ${y} moedas. Quanto deu tudo?`;a=x+y;ex=`${x} + ${y} = ${a}`;V=[I(pi,x),O('+'),I(pi2,y)]}
- else if(k==='mult'){const x=rnd(2,L>=2?5:3),y=rnd(1,5);q=`${n} quer ${x} ${pl}. O preço é ${y} moedas cada. Quanto vai pagar?`;a=x*y;ex=`${x} × ${y} = ${a}`;V=[...Array(x)].map(()=>I(pi,y))}
- else if(k==='mult2'){const x=rnd(3,9),y=rnd(3,10);q=`Uma escola pediu ${x} caixas com ${y} ${pl} em cada uma. Quanto dá no total?`;a=x*y;ex=`${x} × ${y} = ${a}`;V=[...Array(x)].map(()=>({box:pi,n:y}))}
- else if(k==='troco'){const pg=pick([10,20]),c=rnd(2,pg-1);q=`${n} comprou ${s} de ${c} moedas e pagou com ${pg}. Quanto é o troco?`;a=pg-c;ex=`${pg} − ${c} = ${a}`;V=[{coin:pg},O('−'),I(pi,c)]}
- else if(k==='troco2'){const pg=pick([50,100]),c=rnd(11,pg-3);q=`${n} pagou com ${pg} moedas. A conta deu ${c}. Qual é o troco?`;a=pg-c;ex=`${pg} − ${c} = ${a}`;V=[{coin:pg},O('−'),{coin:c}]}
- else if(k==='div'){const g=rnd(2,5),c=rnd(2,9);q=`Você ganhou ${g*c} moedas e quer dividir igual entre ${g} amigos. Quanto cada um ganha?`;a=c;ex=`${g*c} ÷ ${g} = ${a}`;V=[{coin:g*c},O('÷'),...Array(g).fill({kid:1})]}
- else if(k==='metade'){const pr=rnd(4,30)*2;q=`${cap(s)} custava ${pr} moedas e hoje está pela metade do preço. Quanto custa agora?`;a=pr/2;ex=`metade de ${pr} = ${pr} ÷ 2 = ${a}`;V=[I(pi,pr),O('÷'),O('2')]}
- else if(k==='pct'){const pr=rnd(2,20)*10;q=`Tem desconto de 10% em ${s} de ${pr} moedas. Quantas moedas de desconto?`;a=pr/10;ex=`10% é dividir por 10: ${pr} ÷ 10 = ${a}`;V=[I(pi,pr),O('÷'),O('10')]}
- else if(k==='juros'){const pr=rnd(2,20)*10;q=`Você investiu ${pr} moedas e cresceu 10%. Com quanto ficou?`;a=pr+pr/10;ex=`10% de ${pr} = ${pr/10}. Então ${pr} + ${pr/10} = ${a}`;V=[{coin:pr},O('+'),O('10%')]}
- else{const x=rnd(2,6),y=rnd(3,12),pg=100;q=`${n} comprou ${x} ${pl} de ${y} moedas cada e pagou com ${pg}. Qual é o troco?`;a=pg-x*y;ex=`${x} × ${y} = ${x*y}. Depois ${pg} − ${x*y} = ${a}`;V=[{coin:pg},O('−'),O('('),...Array(x).fill(0).map(()=>I(pi,y)),O(')')]}
- conta={q,a,ex,V,premio:4+L*2};resp='';fb=null;
+ const tipos=Object.keys(LIB).filter(k=>LIB[k]<=L),novo=tipos.reduce((a,k)=>LIB[k]>LIB[a]?k:a,'soma');
+ const k=Math.random()<.35?novo:pick(tipos);
+ const sm=[5,9,10,12,15,20,25,30,40,50,60,70,80,90,99][Math.min(14,L-1)],tr=L<5?10:L<9?20:L<13?50:100,mA=Math.min(10,1+Math.ceil(L/2));
+ let q,a,ex,eq,V=[];const I=(i,tag)=>({i,tag}),O=o=>({o});
+ if(k==='soma'){const x=rnd(Math.max(1,Math.floor(sm/3)),sm),y=rnd(1,sm);q=`${n} comprou ${s} por ${x} moedas e ${s2} por ${y} moedas. Quanto deu tudo?`;a=x+y;eq=`${x} + ${y}`;V=[I(pi,x),O('+'),I(pi2,y)]}
+ else if(k==='troco'){const pg=tr,c=rnd(Math.max(1,Math.floor(pg/5)),pg-1);q=`${n} comprou ${s} de ${c} moedas e pagou com ${pg}. Quanto é o troco?`;a=pg-c;eq=`${pg} − ${c}`;V=[{coin:pg},O('−'),I(pi,c)]}
+ else if(k==='mult'){const x=rnd(2,mA),y=rnd(1,Math.min(10,mA+1));q=`${n} quer ${x} ${pl}. O preço é ${y} moedas cada. Quanto vai pagar?`;a=x*y;eq=`${x} × ${y}`;V=[...Array(x)].map(()=>I(pi,y))}
+ else if(k==='mult2'){const x=rnd(3,mA),y=rnd(3,10);q=`Uma escola pediu ${x} caixas com ${y} ${pl} em cada uma. Quanto dá no total?`;a=x*y;eq=`${x} × ${y}`;V=[...Array(x)].map(()=>({box:pi,n:y}))}
+ else if(k==='div'){const g=rnd(2,Math.min(9,Math.floor(L/2)+1)),c=rnd(2,Math.min(10,L));q=`Você ganhou ${g*c} moedas e quer dividir igual entre ${g} amigos. Quanto cada um ganha?`;a=c;eq=`${g*c} ÷ ${g}`;V=[{coin:g*c},O('÷'),...Array(g).fill({kid:1})]}
+ else if(k==='metade'){const pr=rnd(2,L*3)*2;q=`${cap(s)} custava ${pr} moedas e hoje está pela metade do preço. Quanto custa agora?`;a=pr/2;eq=`metade de ${pr}`;V=[I(pi,pr),O('÷'),O('2')]}
+ else if(k==='pct'){const pr=rnd(1,L)*10;q=`Tem desconto de 10% em ${s} de ${pr} moedas. Quantas moedas de desconto?`;a=pr/10;eq=`10% de ${pr}`;V=[I(pi,pr),O('÷'),O('10')]}
+ else if(k==='juros'){const pr=rnd(1,L)*10;q=`Você investiu ${pr} moedas e cresceu 10%. Com quanto ficou?`;a=pr+pr/10;eq=`${pr} + 10%`;V=[{coin:pr},O('+'),O('10%')]}
+ else{const x=rnd(2,5),y=rnd(2,Math.min(19,Math.floor(99/5)));q=`${n} comprou ${x} ${pl} de ${y} moedas cada e pagou com 100. Qual é o troco?`;a=100-x*y;eq=`100 − ${x} × ${y}`;V=[{coin:100},O('−'),O('('),...Array(x).fill(0).map(()=>I(pi,y)),O(')')]}
+ ex=k==='metade'?`metade de ${eq.split(' ').pop()} = ${a}`:k==='pct'?`10% é dividir por 10: ${a}`:k==='juros'?`10% de ${eq.split(' ')[0]} = ${a-eq.split(' ')[0]}, então ${eq.split(' ')[0]} + ${a-eq.split(' ')[0]} = ${a}`:k==='duas'?`${eq.slice(6)} = ${100-a}, e 100 − ${100-a} = ${a}`:`${eq} = ${a}`;
+ conta={q,a,ex,eq,V,k,hab:HAB[k],premio:3+L};resp='';fb=null;
+}
+function responder(ok){
+ const h=S.hab[conta.hab]||(S.hab[conta.hab]={c:0,e:0,prim:'',melhor:'',mL:0});let g=0,subiu=false;
+ if(ok){
+  h.c++;if(!h.prim)h.prim=conta.ex;if(nivel()>=h.mL){h.melhor=conta.ex;h.mL=nivel()}
+  if(!S.primeira)S.primeira={ex:conta.ex,L:nivel(),d:hoje()};
+  if(!S.dificil||nivel()>=S.dificil.L)S.dificil={ex:conta.ex,L:nivel(),d:hoje()};
+  g=conta.premio*(S.evento==='festa'?2:1);S.seq++;if(S.seq>=5)g+=2;
+  const st0=stage();S.moedas+=g;S.acertos++;S.vendasHoje++;S.sem.ac++;S.sem.ganho+=g;const st1=stage();
+  if(st1!==st0&&st1>0)setTimeout(()=>toast(st1>=8?`Você terminou o ${T[S.tema].obra}!`:`Nova peça: ${T[S.tema].pecas[st1-1]}!`),300);
+  S.melhorSeq=Math.max(S.melhorSeq,S.seq);
+  S.np=(S.np||0)+1;if(S.np>=POR&&S.nivel<MAXL){S.nivel++;S.np=0;S.evol.unshift({d:hoje(),L:S.nivel});S.evol=S.evol.slice(0,30);subiu=true;setTimeout(()=>toast(`Subiu para o nível ${S.nivel}! As contas vão ficar um pouquinho mais difíceis.`),900)}
+  ganhar('venda1');if(S.acertos>=10)ganhar('ac10');if(S.acertos>=50)ganhar('ac50');if(S.seq>=5)ganhar('seq5');
+ }else{h.e++;S.seq=0;S.erros++}
+ salvar();return{g,subiu};
 }
 
 /* ---------- Dias e investimentos ---------- */
@@ -360,7 +434,7 @@ function render(){
  $('temas').innerHTML=Object.keys(T).map(k=>`<button data-tema="${k}" aria-label="Tema ${k}" aria-pressed="${S.tema===k}">${spr(k,k==='espaco'?'arr':'med')}</button>`).join('');
  $('scene').innerHTML=scene(S.tema,S.inv);
  $('hMoedas').textContent=fmt(S.moedas);$('hInv').textContent=fmt(totInv());$('hInvL').textContent=t.plantado;$('hDia').textContent=S.dia;
- const abas=[['vender','Vender'],['investir',t.plantar],['cofre','Cofrinho'],['real','De verdade'],['premios','Prêmios']];
+ const abas=[['vender','Vender'],['investir',t.plantar],['cofre','Cofrinho'],['real','De verdade'],['premios','Evolução']];
  $('nav').innerHTML=abas.map(([k,n])=>`<button data-aba="${k}" ${aba===k?'aria-current="page"':''}>${IC[k]}${n}</button>`).join('');
  $('main').innerHTML=({vender:vVender,investir:vInvestir,cofre:vCofre,real:vReal,premios:vPremios})[aba]()+`<p class="sync" id="sync">${sessao?(carregado?'Sincronizado entre celulares':'Conectando…'):'Salvo só neste celular'}</p>`;
 }
@@ -376,6 +450,8 @@ function vVender(){
  if(S.evento==='dica')h+=vCoruja(DICAS[S.dia%DICAS.length]);
  if(S.tentacao)h+=`<div class="card"><h2>Tentação!</h2><p>Apareceu um <b>${esc(S.tentacao.n)}</b> por <b>${S.tentacao.p} moedas</b>. Você precisa ou só quer agora?</p><div class="row"><button class="ghost" data-act="tentSim">Comprar</button><button class="big" data-act="tentNao">Agora não</button></div></div>`;
  const pronto=S.vendasHoje>=VENDAS_DIA;
+ h+=`<div class="card"><div class="row" style="justify-content:space-between"><div><h2>Desafio de 40 segundos</h2><p class="muted" style="margin:0">${t.jogo.verbo}${S.recorde[S.tema]?' · recorde '+S.recorde[S.tema]:''}</p></div><button class="big" data-act="desafio">Jogar</button></div></div>
+ `;
  h+=`<div class="card"><div class="row" style="justify-content:space-between"><h2>Cliente na ${t.loja}</h2><span class="muted">Nível ${nivel()}</span></div>
  <p class="q">${esc(conta.q)}</p>
  ${S.icones!==false&&conta.V?vViz():''}
@@ -403,32 +479,47 @@ function vInvestir(){
  ${S.inv.length?`<p class="muted">Lucro total com investimentos: <b class="${S.ganhoInv>=0?'up':'down'}">${fmt(S.ganhoInv)}</b> moedas</p>`:''}</div>`;
  return h;
 }
+const metaAtual=()=>S.metas.find(m=>!m.feita);
 function vCofre(){
- const t=T[S.tema],pc=Math.min(100,S.cofre/S.meta.preco*100);
- let h=`<div class="card"><h2>Meu sonho: ${esc(S.meta.nome)}</h2><p class="muted">Custa ${fmt(S.meta.preco)} moedas. No cofrinho: <b>${fmt(S.cofre)}</b></p><div class="bar"><i style="width:${pc}%"></i></div>
- <p class="muted">${pc>=100?'Você conseguiu juntar! Pode comprar o sonho.':`Faltam ${fmt(S.meta.preco-S.cofre)} moedas.`}</p>
+ const t=T[S.tema],m=metaAtual();let h='';
+ if(m){const pc=Math.min(100,S.cofre/m.preco*100);
+ h+=`<div class="card"><h2>Minha meta: ${esc(m.nome)}</h2><p class="muted">Custa ${fmt(m.preco)} moedas. No cofrinho: <b>${fmt(S.cofre)}</b></p><div class="bar"><i style="width:${pc}%"></i></div>
+ <p class="muted">${pc>=100?'Você conseguiu juntar! Pode conquistar a meta.':`Faltam ${fmt(m.preco-S.cofre)} moedas.`}</p>
  <div class="chips">${[5,10,20,50].map(v=>`<button data-guardar="${v}" ${v>S.moedas?'disabled':''}>Guardar ${v}</button>`).join('')}</div>
- <div class="row" style="margin-top:6px">${pc>=100?`<button class="big" data-act="sonho">Comprar o sonho</button>`:''}<button class="ghost" data-act="tirar">Tirar do cofrinho</button><button class="ghost" data-act="mudaSonho">Mudar sonho</button></div></div>`;
+ <div class="row" style="margin-top:6px">${pc>=100?`<button class="big" data-act="sonho">Conquistar!</button>`:''}<button class="ghost" data-act="tirar">Tirar do cofrinho</button><button class="ghost" data-act="mudaSonho">Mudar meta (responsável)</button></div></div>`}
+ else h+=`<div class="card"><h2>Todas as metas conquistadas!</h2><p class="muted">Peça ao responsável para criar uma meta nova.</p><button class="ghost" data-act="mudaSonho">Criar meta (responsável)</button></div>`;
+ const prox=S.metas.filter(x=>!x.feita).slice(1),feitas=S.metas.filter(x=>x.feita);
+ if(prox.length||feitas.length)h+=`<div class="card"><h2>Minhas metas</h2>${feitas.map(x=>`<div class="mov"><span>✔ ${esc(x.nome)}</span><b class="up">conquistada ${esc(dm(x.feita))}</b></div>`).join('')}${prox.map((x,i)=>`<div class="mov"><span>${i+2}. ${esc(x.nome)}</span><b>${fmt(x.preco)} moedas</b></div>`).join('')}</div>`;
  h+=`<div class="card"><h2>Loja</h2><p class="muted">Gastar também faz parte. Só escolha bem!</p><div class="shop">${t.loja2.map(([k,n,p])=>{const tem=S.coisas[S.tema+'_'+k];return `<button class="${tem?'own':''}" data-comprar="${k}" ${tem||p>S.moedas?'disabled':''}>${item(S.tema,k)}<span>${n}</span><span class="muted">${tem?'Já é seu':p+' moedas'}</span></button>`}).join('')}</div></div>`;
  return h;
 }
 function vReal(){
  const r=S.real;
  return `<div class="card"><h2>Dinheiro de verdade</h2><p style="font-size:34px;font-weight:800;margin:0">${brl(r.saldo)}</p>
- <p class="muted">Guardado com o papai. Todo mês o papai paga <b>${r.taxa}%</b> de juros sobre o que está guardado.</p>
+ <p class="muted">Guardado com o responsável. Todo mês ele paga <b>${r.taxa}%</b> de juros sobre o que está guardado.</p>
  <div class="row"><button class="big" data-pai="mesada">Mesada</button><button class="ghost" data-pai="gasto">Gastei</button><button class="ghost" data-pai="juros">Pagar juros</button></div></div>
  <div class="card"><h2>Trocar moedas do jogo</h2><p class="muted">${r.cotacao} moedas = R$ 1,00. Você tem ${fmt(S.moedas)} moedas, que valem ${brl(Math.floor(S.moedas/r.cotacao))}.</p>
- <button class="ghost" data-pai="troca" ${S.moedas<r.cotacao?'disabled':''}>Pedir troca ao papai</button></div>
+ <button class="ghost" data-pai="troca" ${S.moedas<r.cotacao?'disabled':''}>Pedir troca ao responsável</button></div>
  <div class="card"><h2>Extrato</h2>${r.mov.length?r.mov.slice(0,20).map(m=>`<div class="mov"><span>${esc(m.data.split('-').reverse().join('/'))} · ${esc(m.desc)}</span><b class="${m.valor>=0?'up':'down'}">${m.valor>=0?'+':''}${brl(m.valor)}</b></div>`).join(''):'<p class="muted">Nada ainda.</p>'}</div>
  <div class="card"><h2>Celulares</h2>${sessao?`<p class="muted">Sincronizando com a conta ${esc(sessao.user.email)}. O progresso aparece igual no celular do papai e do Nicolas.</p><button class="ghost" data-act="sair">Sair da conta</button>`:`<p class="muted">Agora o jogo está salvo só neste celular. Para ver o mesmo progresso em outro celular, o papai entra uma vez com o email e a senha do app Meta do mês.</p><button class="big" data-act="entrar">Entrar para sincronizar</button>`}</div>
- <div class="row"><button class="ghost" data-pai="config">Ajustes do papai</button></div>`;
+ <div class="row"><button class="ghost" data-act="painel">Área do responsável</button></div>`;
 }
 function vPremios(){
- return vSemanas()+`<div class="card"><h2>Conquistas</h2><div class="badges">${CONQ.map(([k,n,d])=>`<div class="badge ${S.conq[k]?'on':''}"><b>${n}</b>${d}</div>`).join('')}</div></div>
- <div class="card"><h2>Placar</h2><p>Contas certas: <b>${S.acertos}</b> · Melhor sequência: <b>${S.melhorSeq}</b> · Nível ${nivel()}</p></div>
+ const L=nivel(),falta=POR-(S.np||0);
+ const habs=HABL.map(([n,l])=>{const h=S.hab[n];if(l>L)return `<div class="hab"><div class="row"><b>${n}</b><span class="tagL">abre no nível ${l}</span></div></div>`;
+  const tot=h?h.c+h.e:0,pc=tot?Math.round(h.c/tot*100):0,tag=!h||h.c<5?'Aprendendo':h.c<20?'Bom':'Craque';
+  return `<div class="hab"><div class="row"><b>${n}</b><span class="tagL ${tag==='Craque'?'cr':''}">${tag}</span></div><div class="muted">${h?h.c:0} certas · acerta ${pc}%</div><div class="bar"><i style="width:${pc}%"></i></div>${h&&h.melhor?`<div class="muted">Conta mais difícil: <b>${esc(h.melhor)}</b></div>`:''}</div>`}).join('');
+ return `<div class="card"><h2>Nível ${L} de ${MAXL}</h2>
+ <p class="muted">${L>=MAXL?'Você chegou no nível máximo!':`Faltam ${falta} acertos para o nível ${L+1}.`}</p><div class="bar"><i style="width:${(S.np||0)/POR*100}%"></i></div>
+ <div class="lad">${[...Array(MAXL)].map((_,i)=>`<i class="${i<L?'on':''} ${i+1===L?'cur':''}">${i+1}</i>`).join('')}</div></div>
+ <div class="card"><h2>Veja como você evoluiu</h2>${S.primeira?`<div class="cmp"><div><span class="muted">Primeira conta (nível ${S.primeira.L})</span><b>${esc(S.primeira.ex)}</b></div><div><span class="muted">Mais difícil (nível ${S.dificil.L})</span><b>${esc(S.dificil.ex)}</b></div></div><p class="muted">Cada acerto deixa seu cérebro mais forte. Olha a diferença!</p>`:'<p class="muted">Acerte sua primeira conta para começar a ver sua evolução.</p>'}
+ ${S.evol.length?S.evol.slice(0,6).map(e=>`<div class="mov"><span>${esc(dm(e.d))}</span><b>Chegou no nível ${e.L}</b></div>`).join(''):''}</div>
+ <div class="card"><h2>Habilidades</h2>${habs}</div>
+ ${vSemanas()}
+ <div class="card"><h2>Conquistas</h2><div class="badges">${CONQ.map(([k,n,d])=>`<div class="badge ${S.conq[k]?'on':''}"><b>${n}</b>${d}</div>`).join('')}</div></div>
+ <div class="card"><h2>Placar</h2><p>Contas certas: <b>${S.acertos}</b> · Melhor sequência: <b>${S.melhorSeq}</b>${Object.keys(S.recorde).length?' · Recordes: '+Object.entries(S.recorde).map(([k,v])=>`${T[k].jogo.n}: ${v}`).join(', '):''}</p></div>
  <div class="card"><h2>Diário</h2>${S.log.length?S.log.slice(0,15).map(l=>`<div class="mov"><span>Dia ${l.d}</span><span style="text-align:right">${esc(l.t)}</span></div>`).join(''):'<p class="muted">Ainda vazio.</p>'}</div>`;
 }
-
 function semana(w){
  const d=w.fim-w.ini;
  abrir(`<h2>Resultado da semana${w.k?' de '+dm(w.k):''}</h2>
@@ -448,42 +539,207 @@ function vSemanas(){
 /* ---------- Modal (papai) ---------- */
 function abrir(h){$('sheet').innerHTML=h;$('modal').classList.add('on');const i=$('sheet').querySelector('input');if(i)setTimeout(()=>i.focus(),50)}
 function fechar(){$('modal').classList.remove('on')}
-function pai(acao){
+function pedirPin(cb){
+ if(Date.now()<paiAte){cb();return}
+ let d='';
+ const draw=()=>{$('pinD').innerHTML=[0,1,2,3].map(i=>`<i class="${i<d.length?'on':''}"></i>`).join('')};
+ abrir(`<h2>Área do responsável</h2><p class="muted">Digite a senha de 4 números.</p><div class="pinD" id="pinD"></div><p class="muted" id="pinE" style="text-align:center"></p>
+ <div class="pad" id="pinP">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-pn="${n}">${n}</button>`).join('')}<button data-pn="x" aria-label="Apagar">⌫</button><button data-pn="0">0</button><button data-pn="c">Fechar</button></div>`);
+ draw();
+ $('pinP').onclick=e=>{const b=e.target.closest('button');if(!b)return;e.stopPropagation();const k=b.dataset.pn;
+  if(k==='c'){fechar();return}if(k==='x'){d=d.slice(0,-1);draw();return}
+  if(d.length<4)d+=k;draw();
+  if(d.length===4){if(d===S.pin){paiAte=Date.now()+5*60000;fechar();cb()}else{$('pinE').textContent='Senha errada. Tente de novo.';const p=$('pinD');p.classList.remove('shake');void p.offsetWidth;p.classList.add('shake');d='';setTimeout(draw,350)}}
+ };
+}
+let rascunho=null;
+function painel(){
+ const ms=rascunho||S.metas.map(m=>Object.assign({},m));rascunho=ms;
+ abrir(`<h2>Área do responsável</h2>
+ <div><h3>Metas do Nicolas</h3><p class="muted">Ele junta moedas para a primeira meta da lista. Quando conquista, passa para a próxima.</p>
+ ${ms.map((m,i)=>m.feita?`<div class="mov"><span>✔ ${esc(m.nome)} (${fmt(m.preco)})</span><b class="up">conquistada</b></div>`:`<div class="mrow"><label style="margin:0">Nome<input id="mN${i}" value="${esc(m.nome)}" maxlength="40"></label><label style="margin:0">Moedas<input id="mP${i}" inputmode="numeric" value="${m.preco}"></label><button class="ghost" data-mdel="${i}" aria-label="Apagar meta" style="padding:0">✕</button></div>`).join('')}
+ <div class="row"><button class="ghost" id="mAdd">+ Nova meta</button><button class="big" id="mSave">Salvar metas</button></div></div>
+ <div class="sec"><h3>Dinheiro de verdade</h3><div class="row"><button class="ghost" data-pf="mesada">Mesada</button><button class="ghost" data-pf="gasto">Gasto</button><button class="ghost" data-pf="juros">Pagar juros</button><button class="ghost" data-pf="troca">Trocar moedas</button></div></div>
+ <div class="sec"><h3>Ajustes</h3><label>Juros por mês (%)</label><input id="fT" inputmode="decimal" value="${S.real.taxa}"><label>Moedas para R$ 1,00</label><input id="fC" inputmode="numeric" value="${S.real.cotacao}"><label>Nova senha (4 números)</label><input id="fP" inputmode="numeric" maxlength="4" placeholder="deixe vazio para manter">
+ <div class="row" style="margin-top:8px"><button class="big" id="aSave">Salvar ajustes</button><button class="ghost" id="fReset">Recomeçar o jogo</button></div></div>
+ <div class="sec"><button class="ghost" id="pX" style="width:100%">Fechar</button></div>`);
+ const ler=()=>ms.forEach((m,i)=>{if(!m.feita&&$('mN'+i)){m.nome=$('mN'+i).value.trim().slice(0,40);m.preco=parseInt($('mP'+i).value,10)||0}});
+ $('pX').onclick=()=>{rascunho=null;fechar()};
+ $('mAdd').onclick=()=>{ler();ms.push({id:'m'+Date.now().toString(36),nome:'',preco:100,feita:''});painel();const k=ms.length-1;setTimeout(()=>$('mN'+k)&&$('mN'+k).focus(),60)};
+ $('sheet').querySelectorAll('[data-mdel]').forEach(b=>b.onclick=e=>{e.stopPropagation();ler();ms.splice(+b.dataset.mdel,1);painel()});
+ $('mSave').onclick=()=>{ler();S.metas=ms.filter(m=>m.feita||(m.nome&&m.preco>0));rascunho=null;salvar();render();toast('Metas salvas!');painel()};
+ $('sheet').querySelectorAll('[data-pf]').forEach(b=>b.onclick=e=>{e.stopPropagation();rascunho=null;form(b.dataset.pf)});
+ $('aSave').onclick=()=>{const tx=parseFloat($('fT').value.replace(',','.')),c=parseInt($('fC').value,10),p=$('fP').value.trim();if(tx>=0)S.real.taxa=tx;if(c>0)S.real.cotacao=c;if(p&&!/^\d{4}$/.test(p)){toast('A senha precisa ter 4 números');return}if(p)S.pin=p;salvar();render();toast('Ajustes salvos!')};
+ $('fReset').onclick=()=>{abrir(`<h2>Recomeçar o jogo?</h2><p>Apaga moedas, níveis e investimentos. O dinheiro de verdade, as metas e a senha ficam.</p><div class="row"><button class="big" id="rS">Recomeçar</button><button class="ghost" id="rN">Cancelar</button></div>`);$('rN').onclick=painel;$('rS').onclick=()=>{const r=S.real,p=S.pin,mt=S.metas.map(m=>Object.assign(m,{feita:''}));S=NOVO();S.real=r;S.pin=p;S.metas=mt;conta=null;salvar();fechar();render();toast('Jogo recomeçado')}};
+}
+function form(acao){
  const campos={mesada:`<label>Valor da mesada (R$)</label><input id="fV" inputmode="decimal" placeholder="20,00"><label>Descrição</label><input id="fD" value="Mesada">`,
   gasto:`<label>Valor gasto (R$)</label><input id="fV" inputmode="decimal" placeholder="5,00"><label>Com o quê?</label><input id="fD" placeholder="Sorvete">`,
   juros:`<p>Juros de ${S.real.taxa}% sobre ${brl(S.real.saldo)} = <b>${brl(S.real.saldo*S.real.taxa/100)}</b>.${S.real.ultJuros===hoje().slice(0,7)?' Atenção: já foi pago neste mês.':''}</p>`,
-  troca:`<p>Trocar ${fmt(Math.floor(S.moedas/S.real.cotacao)*S.real.cotacao)} moedas por <b>${brl(Math.floor(S.moedas/S.real.cotacao))}</b>?</p>`,
-  config:`<label>Juros por mês (%)</label><input id="fT" inputmode="decimal" value="${S.real.taxa}"><label>Moedas para R$ 1,00</label><input id="fC" inputmode="numeric" value="${S.real.cotacao}"><label>Novo PIN (4 números)</label><input id="fP" inputmode="numeric" maxlength="4" placeholder="deixe vazio para manter"><p class="muted">Recomeçar o jogo apaga moedas e investimentos, mas mantém o dinheiro de verdade.</p><button class="ghost" id="fReset">Recomeçar o jogo</button>`};
- const tit={mesada:'Registrar mesada',gasto:'Registrar gasto',juros:'Pagar juros do papai',troca:'Trocar moedas',config:'Ajustes do papai'}[acao];
- abrir(`<h2>${tit}</h2>${campos[acao]}<label>PIN do papai</label><input id="fPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••"><p class="muted" id="fErr"></p><div class="row"><button class="big" id="fOk">Confirmar</button><button class="ghost" id="fX">Cancelar</button></div>`);
+  troca:`<p>Trocar ${fmt(Math.floor(S.moedas/S.real.cotacao)*S.real.cotacao)} moedas por <b>${brl(Math.floor(S.moedas/S.real.cotacao))}</b>?</p>`};
+ const tit={mesada:'Registrar mesada',gasto:'Registrar gasto',juros:'Pagar juros',troca:'Trocar moedas'}[acao];
+ abrir(`<h2>${tit}</h2>${campos[acao]}<p class="muted" id="fErr"></p><div class="row"><button class="big" id="fOk">Confirmar</button><button class="ghost" id="fX">Cancelar</button></div>`);
  $('fX').onclick=fechar;
- if($('fReset'))$('fReset').onclick=()=>{if($('fPin').value!==S.pin){$('fErr').textContent='PIN errado.';return}const r=S.real,p=S.pin;S=NOVO();S.real=r;S.pin=p;conta=null;salvar();fechar();render();toast('Jogo recomeçado')};
  $('fOk').onclick=()=>{
-  if($('fPin').value!==S.pin){$('fErr').textContent='PIN errado. (O PIN inicial é 1234.)';return}
   const num=id=>parseFloat(($(id).value||'').replace(/\./g,'').replace(',','.'));const r=S.real;
   if(acao==='mesada'||acao==='gasto'){const v=num('fV');if(!(v>0)){$('fErr').textContent='Digite um valor.';return}const sg=acao==='gasto'?-1:1;r.saldo=Math.round((r.saldo+sg*v)*100)/100;r.mov.unshift({data:hoje(),valor:sg*v,desc:$('fD').value.trim()||(sg>0?'Mesada':'Gasto')})}
-  if(acao==='juros'){const v=Math.round(r.saldo*r.taxa)/100;if(v<=0){$('fErr').textContent='Não há saldo para render.';return}r.saldo=Math.round((r.saldo+v)*100)/100;r.ultJuros=hoje().slice(0,7);r.mov.unshift({data:hoje(),valor:v,desc:`Juros do papai (${r.taxa}%)`})}
-  if(acao==='troca'){const reais=Math.floor(S.moedas/r.cotacao);S.moedas-=reais*r.cotacao;r.saldo+=reais;r.mov.unshift({data:hoje(),valor:reais,desc:'Troca de moedas do jogo'})}
-  if(acao==='config'){const tx=num('fT'),c=parseInt($('fC').value,10),p=$('fP').value.trim();if(tx>=0)r.taxa=tx;if(c>0)r.cotacao=c;if(/^\d{4}$/.test(p))S.pin=p}
+  if(acao==='juros'){const v=Math.round(r.saldo*r.taxa)/100;if(v<=0){$('fErr').textContent='Não há saldo para render.';return}r.saldo=Math.round((r.saldo+v)*100)/100;r.ultJuros=hoje().slice(0,7);r.mov.unshift({data:hoje(),valor:v,desc:`Juros (${r.taxa}%)`})}
+  if(acao==='troca'){const reais=Math.floor(S.moedas/r.cotacao);if(reais<1){$('fErr').textContent='Ainda não tem moedas suficientes.';return}S.moedas-=reais*r.cotacao;r.saldo+=reais;r.mov.unshift({data:hoje(),valor:reais,desc:'Troca de moedas do jogo'})}
   r.mov=r.mov.slice(0,60);salvar();fechar();render();toast('Anotado!');
  };
 }
+
+/* ---------- Desafio de 40 segundos ---------- */
+const MG={on:false};
+function mgAbrir(){
+ const t=T[S.tema],rec=S.recorde[S.tema]||0;
+ Object.assign(MG,{on:true,fase:'intro',score:0,moedas:0,resp:'',fim:0});
+ $('mg').classList.add('on');document.body.style.overflow='hidden';
+ $('mgPad').innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-mn="${n}">${n}</button>`).join('')+'<button data-mn="x" aria-label="Apagar">⌫</button><button data-mn="0">0</button><button class="ok" data-mn="ok">OK</button>';
+ $('mgS').textContent='0';$('mgT').style.width='100%';$('mgQ').textContent='';$('mgA').textContent='';
+ mgArena();
+ mgCard(`<h2>${t.jogo.verbo}!</h2><p>Você tem <b>40 segundos</b>. Acerte a conta e depois:<br><b>${t.jogo.dica}</b></p><p class="muted">Nível ${nivel()}${rec?` · Seu recorde: ${rec}`:''}</p><button class="big" id="mgGo" style="width:100%">Começar</button>`);
+ $('mgGo').onclick=mgComecar;
+}
+function mgCard(h){const a=$('arena');let c=a.querySelector('.mgfim');if(!c){c=document.createElement('div');c.className='mgfim';a.appendChild(c)}c.innerHTML=`<div>${h}</div>`}
+function mgFecharCard(){const c=$('arena').querySelector('.mgfim');if(c)c.remove()}
+function mgSair(){MG.on=false;clearInterval(MG.tick);clearTimeout(MG.to);$('mg').classList.remove('on');document.body.style.overflow='';render()}
+function mgComecar(){
+ mgFecharCard();MG.fim=Date.now()+40000;MG.score=0;MG.moedas=0;$('mgS').textContent='0';
+ clearInterval(MG.tick);MG.tick=setInterval(()=>{const l=Math.max(0,MG.fim-Date.now());$('mgT').style.width=(l/400)+'%';if(l<=0&&MG.fase!=='lanc')mgAcabou()},100);
+ mgPergunta();
+}
+function mgPergunta(){
+ if(Date.now()>=MG.fim){mgAcabou();return}
+ novaConta();MG.fase='q';MG.resp='';$('mgQ').textContent=conta.eq+' =';$('mgA').textContent='';mgPad(true);mgHint('Resolva a conta!');
+}
+function mgPad(on){$('mgPad').querySelectorAll('button').forEach(b=>b.disabled=!on)}
+function mgHint(t){const h=$('arena').querySelector('.hint');if(h)h.textContent=t}
+function mgTecla(k){
+ if(MG.fase!=='q')return;
+ if(k==='x'){MG.resp=MG.resp.slice(0,-1)}
+ else if(k==='ok'){if(!MG.resp)return;const ok=parseInt(MG.resp,10)===conta.a;const r=responder(ok);
+  if(ok){MG.moedas+=r.g;MG.fase='acao';mgPad(false);$('mgA').textContent=MG.resp+' ✔';mgHint(T[S.tema].jogo.dica);mgPronto()}
+  else{$('mgA').textContent=conta.a;const e=$('mgA');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');mgHint('Quase! A resposta era '+conta.a);MG.fase='espera';mgPad(false);MG.to=setTimeout(mgPergunta,1300)}
+  return}
+ else if(MG.resp.length<4)MG.resp+=k;
+ $('mgA').textContent=MG.resp;
+}
+function mgPonto(txt){MG.score++;MG.moedas+=2;S.moedas+=2;$('mgS').textContent=MG.score;mgHint(txt);salvar()}
+function mgAcabou(){
+ if(MG.fase==='fim')return;MG.fase='fim';clearInterval(MG.tick);clearTimeout(MG.to);mgPad(false);
+ const t=T[S.tema],rec=S.recorde[S.tema]||0,novo=MG.score>rec;if(novo)S.recorde[S.tema]=MG.score;
+ logar(`Desafio: ${MG.score} ${t.jogo.n.toLowerCase()}, +${MG.moedas} moedas`);salvar();
+ mgCard(`<h2>Tempo esgotado!</h2><p style="font-size:44px;font-weight:800;margin:0">${MG.score}</p><p>${t.jogo.n}</p><p>Você ganhou <b>${MG.moedas} moedas</b>.${novo&&MG.score?'<br><b>Novo recorde!</b>':rec?`<br>Recorde: ${rec}`:''}</p><div class="row" style="justify-content:center"><button class="big" id="mgDe">Jogar de novo</button><button class="ghost" id="mgOut">Sair</button></div>`);
+ $('mgDe').onclick=mgComecar;$('mgOut').onclick=mgSair;
+}
+// arrastar genérico
+function arrastavel(el,onDrop,opts={}){
+ let sx,sy,ox,oy,ativo=false;
+ el.onpointerdown=e=>{if(MG.fase!=='acao'||!el.classList.contains('pronto'))return;ativo=true;el.setPointerCapture(e.pointerId);sx=e.clientX;sy=e.clientY;ox=el.offsetLeft;oy=el.offsetTop;el.style.transition='none';e.preventDefault()};
+ el.onpointermove=e=>{if(!ativo)return;const k=opts.k||1;el.style.left=(ox+(e.clientX-sx)*k)+'px';el.style.top=(oy+(e.clientY-sy)*k)+'px'};
+ el.onpointerup=el.onpointercancel=e=>{if(!ativo)return;ativo=false;onDrop(e.clientX-sx,e.clientY-sy)};
+}
+const centro=el=>{const r=el.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,r}};
+function voltar(el,x,y){el.style.transition='left .3s,top .3s';el.style.left=x+'px';el.style.top=y+'px'}
+
+function mgArena(){
+ const a=$('arena'),t=S.tema;a.innerHTML='<div class="hint"></div>';
+ const W=a.clientWidth,H=a.clientHeight;
+ if(t==='espaco'){
+  a.style.background='linear-gradient(#050a26,#1b2a6e)';
+  a.insertAdjacentHTML('beforeend',`<svg style="position:absolute;inset:0;width:100%;height:100%" preserveAspectRatio="none">${[...Array(40)].map((_,i)=>`<circle cx="${(i*37)%100}%" cy="${(i*53)%80}%" r="${i%4?1:2}" fill="#fff" opacity=".8"/>`).join('')}</svg>
+  <div style="position:absolute;left:0;right:0;bottom:0;height:22px;background:#5a4fa8"></div>
+  <div id="pad" style="position:absolute;left:${W*.62}px;bottom:22px;width:${Math.min(110,W*.3)}px;height:12px;background:#8a8fa8;border-radius:4px"></div>
+  <div style="position:absolute;left:${W*.62+Math.min(110,W*.3)-10}px;bottom:34px;width:8px;height:${Math.min(150,H*.6)}px;background:repeating-linear-gradient(45deg,#c9d3ff 0 3px,transparent 3px 9px);border-left:2px solid #c9d3ff;border-right:2px solid #c9d3ff"></div>
+  <div id="rk" class="drag" style="left:${W*.12}px;top:${H-34-96}px;width:48px;height:96px"><svg viewBox="0 0 48 96" width="48" height="96"><path d="M24 2c13 12 16 34 14 66H10C8 36 11 14 24 2z" fill="#eef1ff" stroke="#6c7088" stroke-width="2"/><circle cx="24" cy="34" r="7" fill="#38d6ff" stroke="#1b2a6e" stroke-width="3"/><path d="M10 52L0 80h10zM38 52l10 28H38z" fill="#ff7a3d"/><path d="M24 2c5 5 8 11 10 18H14c2-7 5-13 10-18z" fill="#e0453a"/><rect x="14" y="68" width="20" height="10" rx="2" fill="#6c7088"/></svg><div class="flame"></div></div>`);
+ }else if(t==='futebol'){
+  a.style.background='repeating-linear-gradient(#2fa356 0 30px,#28964d 30px 60px)';
+  const gw=Math.min(240,W*.7),gl=(W-gw)/2;
+  a.insertAdjacentHTML('beforeend',`<div id="gol" style="position:absolute;left:${gl}px;top:34px;width:${gw}px;height:56px;border:5px solid #fff;border-bottom:0;background:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 2px,transparent 2px 10px),repeating-linear-gradient(-45deg,rgba(255,255,255,.35) 0 2px,transparent 2px 10px)">
+  <div class="keeper" id="kp" style="--kv:${Math.max(.9,2.2-nivel()*.06)}s"><svg viewBox="0 0 40 44" width="100%" height="44" preserveAspectRatio="xMidYMid meet"><circle cx="20" cy="9" r="7" fill="#f2c39b"/><path d="M8 18h24l2 16H6z" fill="#ff7a3d"/><path d="M2 14l8 6M38 14l-8 6" stroke="#ffc400" stroke-width="5" stroke-linecap="round"/><rect x="10" y="34" width="7" height="10" fill="#222"/><rect x="23" y="34" width="7" height="10" fill="#222"/></svg></div></div>
+  <div style="position:absolute;left:10%;right:10%;top:90px;height:0;border-top:3px solid rgba(255,255,255,.7)"></div>
+  <div style="position:absolute;left:50%;bottom:${H*.18}px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#fff"></div>
+  <div id="bola" class="drag" style="left:${W/2-22}px;top:${H-70}px;width:44px;height:44px"><svg viewBox="0 0 40 40" width="44" height="44"><circle cx="20" cy="20" r="18" fill="#fff" stroke="#222" stroke-width="2"/><path d="M20 12l7 5-3 8h-8l-3-8z" fill="#222"/><path d="M20 12V3M27 17l8-3M24 25l5 7M16 25l-5 7M13 17l-8-3" stroke="#222" stroke-width="1.5"/></svg></div>`);
+ }else{
+  a.style.background='linear-gradient(#9fdcff 0 70%,#4fae3b 70%)';
+  const tx=W*.06,tw=Math.min(240,W*.62);
+  a.insertAdjacentHTML('beforeend',`<svg style="position:absolute;left:${tx}px;top:20px;width:${tw}px;height:${H-30}px" viewBox="0 0 200 200" preserveAspectRatio="xMidYMax meet"><rect x="88" y="110" width="24" height="90" rx="6" fill="#8b5a2b"/><circle cx="100" cy="80" r="70" fill="#3fa535"/><circle cx="55" cy="95" r="40" fill="#46b03a"/><circle cx="145" cy="95" r="40" fill="#46b03a"/><circle cx="100" cy="45" r="42" fill="#4cbc3f"/>${[[60,80],[140,70],[95,30],[120,110],[45,110],[160,105],[80,120]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="7" fill="#a5d64c" stroke="#6a9b2a"/>`).join('')}</svg>
+  <div id="cesta" style="position:absolute;right:${W*.05}px;bottom:10px;width:92px;height:64px"><svg viewBox="0 0 92 64" width="92" height="64"><path d="M14 22q32-30 64 0" stroke="#7a4a21" stroke-width="5" fill="none"/><path d="M4 24h84l-10 38H14z" fill="#c8893b" stroke="#7a4a21" stroke-width="3"/><path d="M10 36h72M14 48h64" stroke="#7a4a21" stroke-width="2"/></svg><b id="cN" style="position:absolute;left:0;right:0;top:30px;text-align:center;color:#fff;font-size:20px;text-shadow:0 1px 2px #000">0</b></div>`);
+  MG.tree={x:tx,w:tw,h:H-30};
+ }
+ mgSetup();
+}
+function mgSetup(){
+ const a=$('arena'),t=S.tema;
+ if(t==='espaco'){
+  const rk=$('rk'),x0=rk.offsetLeft,y0=rk.offsetTop;MG.reset=()=>{rk.classList.remove('fogo','pronto');rk.style.transition='none';rk.style.transform='';rk.style.left=x0+'px';rk.style.top=y0+'px'};
+  MG.pronto=()=>rk.classList.add('pronto');
+  arrastavel(rk,()=>{
+   const p=centro($('pad')),c=centro(rk);
+   if(Math.abs(c.x-p.x)<60&&Math.abs(c.r.bottom-p.y)<70){
+    MG.fase='lanc';rk.classList.remove('pronto');const pr=$('pad').getBoundingClientRect(),ar=a.getBoundingClientRect();
+    rk.style.transition='left .2s,top .2s';rk.style.left=(pr.left-ar.left+pr.width/2-24)+'px';rk.style.top=(pr.top-ar.top-96)+'px';
+    const big=document.createElement('div');big.className='big3';a.appendChild(big);big.textContent='2';
+    setTimeout(()=>big.textContent='1',1000);
+    setTimeout(()=>{big.remove();rk.classList.add('fogo');
+     let n=0;const fum=setInterval(()=>{const r=rk.getBoundingClientRect(),ar2=a.getBoundingClientRect();const sm=document.createElement('div');sm.className='smoke';sm.style.left=(r.left-ar2.left+12+rnd(-10,10))+'px';sm.style.top=(Math.min(r.bottom-ar2.top,ar2.height-30))+'px';sm.style.setProperty('--dx',rnd(-40,40)+'px');a.appendChild(sm);setTimeout(()=>sm.remove(),1400);if(++n>16)clearInterval(fum)},90);
+     setTimeout(()=>{rk.style.transition='transform 1.3s cubic-bezier(.5,0,.9,.6)';rk.style.transform='translateY(-'+(a.clientHeight+160)+'px)'},450);
+     setTimeout(()=>{mgPonto('Decolou!');MG.reset();MG.fase='q';mgPergunta()},2000);
+    },2000);
+   }else{voltar(rk,x0,y0);mgHint('Leve o foguete até a plataforma cinza!')}
+  });
+ }else if(t==='futebol'){
+  const b=$('bola'),x0=b.offsetLeft,y0=b.offsetTop;MG.reset=()=>{b.classList.remove('pronto');b.style.transition='none';b.style.transform='';b.style.left=x0+'px';b.style.top=y0+'px'};
+  MG.pronto=()=>b.classList.add('pronto');
+  arrastavel(b,(dx,dy)=>{
+   if(dy>-25){voltar(b,x0,y0);mgHint('Puxe a bola para cima, na direção do gol!');return}
+   MG.fase='lanc';b.classList.remove('pronto');
+   const g=$('gol'),gl=g.offsetLeft,gw=g.offsetWidth;let tx=x0+22+dx*1.6;
+   b.style.transition='left .45s ease-out,top .45s ease-out,transform .45s';b.style.left=(tx-22)+'px';b.style.top=(g.offsetTop+10)+'px';b.style.transform='scale(.6)';
+   setTimeout(()=>{
+    const kr=$('kp').getBoundingClientRect(),br=b.getBoundingClientRect(),gr=g.getBoundingClientRect();const bx=br.left+br.width/2;
+    let txt;if(bx<gr.left+4||bx>gr.right-4)txt='Pra fora! Na próxima vai.';else if(bx>kr.left+6&&bx<kr.right-6)txt='O goleiro defendeu!';else{txt='GOOOOL!';mgPonto(txt)}
+    mgHint(txt);setTimeout(()=>{MG.reset();MG.fase='q';mgPergunta()},900);
+   },470);
+  },{k:.5});
+ }else{
+  const ces=$('cesta');let fr=null;
+  MG.reset=()=>{if(fr){fr.remove();fr=null}};
+  MG.pronto=()=>{
+   const tr=MG.tree,ang=Math.random()*Math.PI*2,rad=rnd(10,40)/100;
+   const x=tr.x+tr.w/2+Math.cos(ang)*tr.w*rad-18,y=20+tr.h*.35+Math.sin(ang)*tr.h*.22-18;
+   const laranja=Math.random()<.5;
+   fr=document.createElement('div');fr.className='drag pronto';fr.style.cssText=`left:${x}px;top:${y}px;width:36px;height:36px`;
+   fr.innerHTML=`<svg viewBox="0 0 36 36" width="36" height="36"><path d="M18 6V1" stroke="#7a4a21" stroke-width="3"/><path d="M19 5q8-6 12 0q-6 4-12 0" fill="#3fa535"/><circle cx="18" cy="21" r="14" fill="${laranja?'#ff9800':'#e0352b'}"/><ellipse cx="13" cy="16" rx="3" ry="4" fill="#fff" opacity=".45"/></svg>`;
+   $('arena').appendChild(fr);const x0=x,y0=y,f=fr;
+   arrastavel(f,()=>{const c=centro(f),k=ces.getBoundingClientRect();
+    if(c.x>k.left-10&&c.x<k.right+10&&c.y>k.top-30&&c.y<k.bottom){MG.fase='lanc';f.classList.remove('pronto');f.style.transition='top .25s ease-in,opacity .25s';f.style.top=(f.offsetTop+30)+'px';f.style.opacity='0';
+     setTimeout(()=>{$('cN').textContent=MG.score+1;mgPonto('Colheu!');MG.reset();MG.fase='q';mgPergunta()},300)}
+    else{voltar(f,x0,y0);mgHint('Leve a fruta até a cesta!')}});
+  };
+ }
+}
+function mgPronto(){MG.pronto&&MG.pronto()}
+$('mgX').onclick=mgSair;
+$('mgPad').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled)mgTecla(b.dataset.mn)});
+window.addEventListener('resize',()=>{if(MG.on&&MG.fase!=='lanc'){const f=MG.fase;mgArena();if(f==='acao'){MG.fase='acao';mgPronto()}}});
 
 /* ---------- Eventos ---------- */
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
  if(e.target===$('modal')){fechar();return}
- if(d.tema){S.tema=d.tema;conta=null;salvar();render();return}
+ if(d.tema){S.tema=d.tema;conta=null;salvar();render();mgAbrir();return}
+ if(d.mn||d.pn||d.mdel!=null||d.pf)return;
+ if(b.id==='btnPai'){pedirPin(painel);return}
+ if(d.act==='desafio'){mgAbrir();return}
+ if(d.act==='painel'){pedirPin(painel);return}
  if(d.aba){aba=d.aba;render();window.scrollTo(0,0);return}
  if(d.act==='icones'){S.icones=S.icones===false;salvar();render();return}
  if(d.n){
   if(d.n==='x')resp=resp.slice(0,-1);
-  else if(d.n==='ok'){if(!resp)return;const ok=parseInt(resp,10)===conta.a;
-   if(ok){let g=conta.premio*(S.evento==='festa'?2:1);S.seq++;if(S.seq>=5)g+=2;const st0=stage();S.moedas+=g;S.acertos++;S.vendasHoje++;S.sem.ac++;S.sem.ganho+=g;const st1=stage();if(st1!==st0&&st1>0)setTimeout(()=>toast(st1>=8?`Você terminou o ${T[S.tema].obra}!`:`Nova peça: ${T[S.tema].pecas[st1-1]}!`),300);S.melhorSeq=Math.max(S.melhorSeq,S.seq);
-    ganhar('venda1');if(S.acertos>=10)ganhar('ac10');if(S.acertos>=50)ganhar('ac50');if(S.seq>=5)ganhar('seq5');
-    fb={ok:1,t:pick(['Isso aí!','Perfeito!','Mandou bem!','Certinho!'])+` ${conta.ex}. Você ganhou ${g} moedas.`}}
-   else{S.seq=0;S.erros++;fb={ok:0,t:`Quase! A resposta era ${conta.a}, porque ${conta.ex}.`}}
-   salvar()}
+  else if(d.n==='ok'){if(!resp)return;const ok=parseInt(resp,10)===conta.a;const r=responder(ok);
+   fb=ok?{ok:1,t:pick(['Isso aí!','Perfeito!','Mandou bem!','Certinho!'])+` ${conta.ex}. Você ganhou ${r.g} moedas.`}:{ok:0,t:`Quase! A resposta era ${conta.a}, porque ${conta.ex}.`}}
   else if(resp.length<5)resp+=d.n;
   render();return}
  const a=d.act;
@@ -499,10 +755,10 @@ document.addEventListener('click',e=>{
  if(d.colher){colher(d.colher);return}
  if(d.guardar){const v=+d.guardar;if(v<=S.moedas){S.moedas-=v;S.cofre+=v;salvar();render()}return}
  if(a==='tirar'){abrir(`<h2>Tirar do cofrinho</h2><p>Tem ${fmt(S.cofre)} moedas no cofrinho. Tirar tudo de volta para a carteira?</p><div class="row"><button class="big" id="tS">Tirar</button><button class="ghost" id="tN">Deixar guardado</button></div>`);$('tN').onclick=fechar;$('tS').onclick=()=>{S.moedas+=S.cofre;S.cofre=0;salvar();fechar();render()};return}
- if(a==='mudaSonho'){abrir(`<h2>Meu sonho</h2><label>O que você quer juntar?</label><input id="sN" value="${esc(S.meta.nome)}"><label>Quantas moedas custa?</label><input id="sP" inputmode="numeric" value="${S.meta.preco}"><div class="row" style="margin-top:10px"><button class="big" id="sOk">Salvar</button><button class="ghost" id="sX">Cancelar</button></div>`);$('sX').onclick=fechar;$('sOk').onclick=()=>{const p=parseInt($('sP').value,10);S.meta={nome:$('sN').value.trim().slice(0,40)||'Meu sonho',preco:p>0?p:300};salvar();fechar();render()};return}
- if(a==='sonho'){S.cofre-=S.meta.preco;ganhar('sonho');logar('Comprou o sonho: '+S.meta.nome);S.coisas['sonho_'+Date.now()]=S.meta.nome;salvar();render();return}
+ if(a==='mudaSonho'){pedirPin(painel);return}
+ if(a==='sonho'){const m=metaAtual();if(!m||S.cofre<m.preco)return;S.cofre-=m.preco;m.feita=hoje();ganhar('sonho');logar('Conquistou a meta: '+m.nome);salvar();render();toast('Parabéns! Você conquistou: '+m.nome);return}
  if(d.comprar){const it=T[S.tema].loja2.find(x=>x[0]===d.comprar);if(it&&it[2]<=S.moedas){S.moedas-=it[2];S.coisas[S.tema+'_'+it[0]]=1;logar('Comprou '+it[1]);salvar();render();toast('Comprou '+it[1]+'!')}return}
- if(d.pai){pai(d.pai);return}
+ if(d.pai){const k=d.pai;pedirPin(()=>form(k));return}
 });
 $('modal').addEventListener('click',e=>{if(e.target===$('modal'))fechar()});
 
@@ -517,7 +773,7 @@ async function puxar(){
  if(error){setSync('Não consegui conectar à nuvem');return}
  const primeira=!carregado;carregado=true;
  let r=null;try{r=data&&data.descr?JSON.parse(data.descr):null}catch(e){}
- if(r&&!sujo&&(r.atualizado||0)>(S.atualizado||0)){S=Object.assign(NOVO(),r);try{localStorage.setItem('pomarNicolas.v2',JSON.stringify(S))}catch(e){}conta=null;if(!$('modal').classList.contains('on'))render()}
+ if(r&&!sujo&&(r.atualizado||0)>(S.atualizado||0)){S=Object.assign(NOVO(),r);migrar();try{localStorage.setItem('pomarNicolas.v2',JSON.stringify(S))}catch(e){}conta=null;if(!$('modal').classList.contains('on'))render()}
  else if(primeira&&(!r||(r.atualizado||0)<(S.atualizado||0)))salvar();
  if(primeira)render();
  setSync('Sincronizado entre celulares');

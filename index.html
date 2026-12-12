@@ -29,6 +29,8 @@ button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 button.go{background:var(--hit);color:#fff}
 button:focus-visible,input:focus-visible{outline:3px solid var(--heal);outline-offset:2px}
 input{min-height:44px;font-size:16px;border:3px solid var(--line);border-radius:12px;padding:0 12px;background:var(--card);width:100%}
+input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;max-width:100%;width:100%;text-align:left;line-height:40px}
+input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
 label{font-size:13px;font-weight:700;display:block;margin-bottom:4px}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .nav{display:flex;gap:8px;align-items:center}.nav b{min-width:9em;text-align:center;font-size:17px}
@@ -45,7 +47,7 @@ label{font-size:13px;font-weight:700;display:block;margin-bottom:4px}
 .dmg{position:absolute;left:50%;top:38%;font-family:"Rubik Mono One";color:var(--hit);font-size:28px;pointer-events:none;animation:up 1.2s forwards;text-shadow:0 3px 0 var(--line);white-space:nowrap}
 @keyframes up{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-90px);opacity:0}}
 .shake{animation:sh .45s}@keyframes sh{20%{transform:translateX(-10px) rotate(-3deg)}40%{transform:translateX(9px) rotate(2deg)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
-.big{font-size:clamp(30px,6vw,52px);white-space:nowrap}
+.big{font-size:clamp(30px,6vw,52px);white-space:nowrap;overflow:hidden}
 .k{color:var(--mute);font-size:14px;font-weight:500}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
 .stats div{border:2px dashed var(--line);border-radius:12px;padding:8px 12px}.stats b{display:block;font-size:18px;white-space:nowrap}
@@ -71,7 +73,7 @@ form.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;g
 .nav{display:grid;grid-template-columns:52px minmax(0,1fr) 52px}.nav b{min-width:0}.nav button{padding:0}
 .chip{width:100%;justify-content:space-between;white-space:normal}.xp{flex:0 0 80px}
 .card{padding:16px;border-radius:16px}
-.big{font-size:clamp(24px,9vw,40px);white-space:normal;overflow-wrap:anywhere}
+.big{font-size:clamp(20px,7.4vw,40px);white-space:nowrap;letter-spacing:-.03em}
 .stats b{font-size:16px;white-space:normal;overflow-wrap:anywhere}
 .hp span{font-size:11px;padding:0 6px;text-align:center}
 .ach{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -250,6 +252,7 @@ function render(){
     ${restam&&!morto&&meta?`<p class="note">Faltam ${restam} dia${restam===1?'':'s'} no mês. Mantendo ${R(porDia)} por dia, o chefão cai até o dia ${fim}.</p>`:''}`;
   $('#hist').innerHTML=vm.length?vm.map(v=>`<li><span><b>${esc(v.desc||'Venda')}</b><br><span class="k">${esc(v.data.split('-').reverse().join('/'))}</span></span><span class="v">${R(v.valor)}</span><button data-del="${esc(v.id)}" aria-label="Apagar venda">✕</button></li>`).join('')
     :'<li class="k">Nenhuma venda registrada neste mês ainda. Cada venda que você lançar tira vida do chefão.</li>';
+  {const b=document.querySelector('#painel .big');if(b){b.style.fontSize='';let f=parseFloat(getComputedStyle(b).fontSize);while(b.scrollWidth>b.clientWidth&&f>14){f-=1;b.style.fontSize=f+'px'}}}
   const cs=conquistas();
   $('#ach').innerHTML=cs.map(([t,d,on])=>`<div class="${on?'on':''}"><b>${on?'★ ':''}${t}</b><small>${d}</small></div>`).join('');
   const agora=new Set(cs.filter(c=>c[2]).map(c=>c[0]));

@@ -372,7 +372,7 @@ const LIB={soma:1,troco:3,mult:4,div:7,metade:8,mult2:10,pct:12,juros:14,duas:16
 const HAB={soma:'Somar',troco:'Troco (subtrair)',mult:'Multiplicar',mult2:'Multiplicar',div:'Dividir',metade:'Metade e porcentagem',pct:'Metade e porcentagem',juros:'Juros',duas:'Contas de duas etapas'};
 const HABL=[['Somar',1],['Troco (subtrair)',3],['Multiplicar',4],['Dividir',7],['Metade e porcentagem',8],['Juros',14],['Contas de duas etapas',16]];
 function novaConta(){
- const t=T[S.tema],L=nivel(),n=pick(NOMES),F=FN(),pi=rnd(0,t.prod.length-1),P=t.prod[pi],s=P[0],pl=P[1],pi2=(pi+rnd(1,t.prod.length-1))%t.prod.length,s2=t.prod[pi2][0],cap=x=>x[0].toUpperCase()+x.slice(1);
+ const t=T[S.tema],L=nivel(),n=pick(NOMES),F=FN(),NF=Math.random()<.5?', '+F:'',pi=rnd(0,t.prod.length-1),P=t.prod[pi],s=P[0],pl=P[1],pi2=(pi+rnd(1,t.prod.length-1))%t.prod.length,s2=t.prod[pi2][0],cap=x=>x[0].toUpperCase()+x.slice(1);
  const tipos=Object.keys(LIB).filter(k=>LIB[k]<=L),novo=tipos.reduce((a,k)=>LIB[k]>LIB[a]?k:a,'soma');
  const k=Math.random()<.35?novo:pick(tipos),p=rnd(1,3);
  const sm=L<=15?[5,9,10,12,15,20,25,30,40,50,60,70,80,90,99][L-1]:Math.min(9999,99+(L-15)*8);
@@ -380,23 +380,23 @@ function novaConta(){
  const mA=L<=20?Math.min(10,1+Math.ceil(L/2)):Math.min(20,10+Math.floor((L-20)/30));
  let q,a,eq,V=[];const I=(i,tag)=>({i,tag}),O=o=>({o});
  if(k==='soma'){const x=rnd(Math.max(1,Math.floor(sm/3)),sm),y=rnd(1,sm);a=x+y;eq=`${x} + ${y}`;V=[I(pi,x),O('+'),I(pi2,y)];
-  q=[`${n} comprou de você ${s} por ${x} moedas e ${s2} por ${y} moedas. Quanto deu tudo, ${F}?`,`Você é o vendedor! Vendeu ${s} por ${x} moedas e ${s2} por ${y}. Quanto você recebeu?`,`Você, ${F}, vendeu ${s} por ${x} e ${s2} por ${y} moedas. Quanto ganhou?`][p-1]}
+  q=[`${n} comprou de você ${s} por ${x} moedas e ${s2} por ${y} moedas. Quanto deu tudo${NF}?`,`Você é o vendedor! Vendeu ${s} por ${x} moedas e ${s2} por ${y}. Quanto você recebeu?`,`Você, ${F}, vendeu ${s} por ${x} e ${s2} por ${y} moedas. Quanto ganhou?`][p-1]}
  else if(k==='troco'){const pg=tr,c=rnd(Math.max(1,Math.floor(pg/5)),pg-1);a=pg-c;eq=`${pg} − ${c}`;V=[{coin:pg},O('−'),I(pi,c)];
-  q=[`${n} comprou de você ${s} de ${c} moedas e pagou com ${pg}. Quanto é o troco, ${F}?`,`Você vendeu ${s} de ${c} moedas. O cliente pagou com ${pg}. Quanto de troco você devolve?`,`Você, ${F}, comprou ${s} de ${c} moedas e pagou com ${pg}. Quanto recebe de troco?`][p-1]}
+  q=[`${n} comprou de você ${s} de ${c} moedas e pagou com ${pg}. Quanto é o troco${NF}?`,`Você vendeu ${s} de ${c} moedas. O cliente pagou com ${pg}. Quanto de troco você devolve?`,`Você, ${F}, comprou ${s} de ${c} moedas e pagou com ${pg}. Quanto recebe de troco?`][p-1]}
  else if(k==='mult'){const x=rnd(2,mA),y=rnd(1,Math.min(mA+1,L<=20?10:mA));a=x*y;eq=`${x} × ${y}`;V=x<=10?[...Array(x)].map(()=>I(pi,y)):[{box:pi,n:x},O('×'),{coin:y}];
-  q=[`${n} quer comprar de você ${x} ${pl}. O preço é ${y} moedas cada. Quanto vai dar, ${F}?`,`Você é o empreendedor: fez ${x} ${pl} e vende cada um por ${y} moedas. Quanto ganha se vender tudo?`,`Você, ${F}, vendeu ${x} ${pl} a ${y} moedas cada. Quanto ganhou?`][p-1]}
+  q=[`${n} quer comprar de você ${x} ${pl}. O preço é ${y} moedas cada. Quanto vai dar${NF}?`,`Você é o empreendedor: fez ${x} ${pl} e vende cada um por ${y} moedas. Quanto ganha se vender tudo?`,`Você, ${F}, vendeu ${x} ${pl} a ${y} moedas cada. Quanto ganhou?`][p-1]}
  else if(k==='mult2'){const x=rnd(3,Math.min(mA,10)),y=rnd(3,L<=20?10:mA);a=x*y;eq=`${x} × ${y}`;V=[...Array(x)].map(()=>({box:pi,n:y}));
-  q=[`Uma escola pediu para você ${x} caixas com ${y} ${pl} em cada uma. Quanto dá no total, ${F}?`,`Você montou ${x} caixas com ${y} ${pl} em cada uma para vender. Quanto dá no total?`,`Você, ${F}, arrumou ${x} prateleiras com ${y} ${pl} em cada uma. Quanto dá no total?`][p-1]}
+  q=[`Uma escola pediu para você ${x} caixas com ${y} ${pl} em cada uma. Quanto dá no total${NF}?`,`Você montou ${x} caixas com ${y} ${pl} em cada uma para vender. Quanto dá no total?`,`Você, ${F}, arrumou ${x} prateleiras com ${y} ${pl} em cada uma. Quanto dá no total?`][p-1]}
  else if(k==='div'){const g=rnd(2,Math.min(9,Math.floor(L/2)+1)),c=rnd(2,L<=20?Math.min(10,L):Math.min(30,10+Math.floor((L-20)/20)));a=c;eq=`${g*c} ÷ ${g}`;V=[{coin:g*c},O('÷'),...(g<=6?Array(g).fill({kid:1}):[O(String(g))])];
-  q=[`${n} ganhou ${g*c} moedas e quer dividir igual entre ${g} amigos. Quanto cada um ganha, ${F}?`,`Você e seus sócios lucraram ${g*c} moedas. Vocês são ${g}. Quanto fica para cada um?`,`Você, ${F}, tem ${g*c} moedas para dividir igual em ${g} cofrinhos. Quanto vai em cada um?`][p-1]}
+  q=[`${n} ganhou ${g*c} moedas e quer dividir igual entre ${g} amigos. Quanto cada um ganha${NF}?`,`Você e seus sócios lucraram ${g*c} moedas. Vocês são ${g}. Quanto fica para cada um?`,`Você, ${F}, tem ${g*c} moedas para dividir igual em ${g} cofrinhos. Quanto vai em cada um?`][p-1]}
  else if(k==='metade'){const pr=rnd(2,Math.min(L*3,500))*2;a=pr/2;eq=`metade de ${pr}`;V=[I(pi,pr),O('÷'),O('2')];
-  q=[`${cap(s)} da sua loja custava ${pr} moedas e hoje está pela metade do preço. Quanto custa agora, ${F}?`,`Você é o vendedor e fez promoção: ${s} de ${pr} moedas pela metade. Por quanto vai vender?`,`Você, ${F}, juntou ${pr} moedas e vai guardar metade no cofrinho. Quanto vai guardar?`][p-1]}
+  q=[`${cap(s)} da sua loja custava ${pr} moedas e hoje está pela metade do preço. Quanto custa agora${NF}?`,`Você é o vendedor e fez promoção: ${s} de ${pr} moedas pela metade. Por quanto vai vender?`,`Você, ${F}, juntou ${pr} moedas e vai guardar metade no cofrinho. Quanto vai guardar?`][p-1]}
  else if(k==='pct'){const pr=rnd(1,Math.min(L,100))*10;a=pr/10;eq=`10% de ${pr}`;V=[I(pi,pr),O('÷'),O('10')];
-  q=[`${n} vai comprar de você ${s} de ${pr} moedas com 10% de desconto. Quantas moedas de desconto, ${F}?`,`Você dá 10% de desconto em ${s} de ${pr} moedas. Quantas moedas de desconto?`,`Você, ${F}, ganhou 10% de desconto em ${s} de ${pr} moedas. Quantas moedas economizou?`][p-1]}
+  q=[`${n} vai comprar de você ${s} de ${pr} moedas com 10% de desconto. Quantas moedas de desconto${NF}?`,`Você dá 10% de desconto em ${s} de ${pr} moedas. Quantas moedas de desconto?`,`Você, ${F}, ganhou 10% de desconto em ${s} de ${pr} moedas. Quantas moedas economizou?`][p-1]}
  else if(k==='juros'){const pr=rnd(1,Math.min(L,100))*10;a=pr+pr/10;eq=`${pr} + 10%`;V=[{coin:pr},O('+'),O('10%')];
-  q=[`${n} investiu ${pr} moedas e cresceu 10%. Com quanto ficou, ${F}?`,`Você plantou ${pr} moedas e elas cresceram 10%. Com quanto você ficou?`,`Você, ${F}, investiu ${pr} moedas na sua loja e ela cresceu 10%. Quanto tem agora?`][p-1]}
+  q=[`${n} investiu ${pr} moedas e cresceu 10%. Com quanto ficou${NF}?`,`Você plantou ${pr} moedas e elas cresceram 10%. Com quanto você ficou?`,`Você, ${F}, investiu ${pr} moedas na sua loja e ela cresceu 10%. Quanto tem agora?`][p-1]}
  else{const pg=L<60?100:500,x=rnd(2,Math.min(9,2+Math.floor(L/30))),y=rnd(2,Math.floor((pg-1)/x));a=pg-x*y;eq=`${pg} − ${x} × ${y}`;V=[{coin:pg},O('−'),O('('),...(x<=6?Array(x).fill(0).map(()=>I(pi,y)):[{box:pi,n:x},O('×'),{coin:y}]),O(')')];
-  q=[`${n} comprou de você ${x} ${pl} de ${y} moedas cada e pagou com ${pg}. Qual é o troco, ${F}?`,`Um cliente comprou ${x} ${pl} de ${y} moedas cada e te pagou com ${pg}. Quanto de troco você dá?`,`Você, ${F}, comprou ${x} ${pl} de ${y} moedas cada e pagou com ${pg}. Qual é o seu troco?`][p-1]}
+  q=[`${n} comprou de você ${x} ${pl} de ${y} moedas cada e pagou com ${pg}. Qual é o troco${NF}?`,`Um cliente comprou ${x} ${pl} de ${y} moedas cada e te pagou com ${pg}. Quanto de troco você dá?`,`Você, ${F}, comprou ${x} ${pl} de ${y} moedas cada e pagou com ${pg}. Qual é o seu troco?`][p-1]}
  const ex=k==='metade'?`metade de ${eq.split(' ').pop()} = ${a}`:k==='pct'?`10% é dividir por 10: ${eq.split(' ').pop()} ÷ 10 = ${a}`:k==='juros'?`10% de ${eq.split(' ')[0]} = ${a-eq.split(' ')[0]}, então ${eq.split(' ')[0]} + ${a-eq.split(' ')[0]} = ${a}`:k==='duas'?`${eq.split(' − ')[1]} = ${eq.split(' ')[0]-a}, e ${eq.split(' ')[0]} − ${eq.split(' ')[0]-a} = ${a}`:`${eq} = ${a}`;
  conta={q,a,ex,eq,V,k,hab:HAB[k],premio:3+Math.min(L,40)};resp='';fb=null;
 }

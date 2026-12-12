@@ -380,7 +380,12 @@ const patri=()=>S.moedas+S.cofre+totInv();
 const nivel=()=>S.nivel||1;
 const MAXL=1200,POR=5;
 const TIT=[[1,'Aprendiz'],[5,'Vendedor'],[10,'Comerciante'],[20,'Empreendedor'],[40,'Investidor'],[80,'Empresário'],[150,'Investidor esperto'],[300,'Magnata'],[600,'Lenda das finanças'],[1000,'Sábio dos investimentos']];
-const titulo=L=>TIT.filter(x=>x[0]<=L).pop()[1];
+const TITF={Vendedor:'Vendedora',Empreendedor:'Empreendedora',Investidor:'Investidora','Empresário':'Empresária','Investidor esperto':'Investidora esperta','Sábio dos investimentos':'Sábia dos investimentos'};
+const menina=()=>S.cfg&&S.cfg.sexo==='f';
+const titulo=L=>{const t=TIT.filter(x=>x[0]<=L).pop()[1];return menina()?(TITF[t]||t):t};
+const SEXO=(id,v)=>`<div class="chips" id="${id}">${[['m','Menino'],['f','Menina']].map(([k,n])=>`<button type="button" data-sx="${k}" aria-pressed="${v===k}">${n}</button>`).join('')}</div>`;
+function ligaSexo(id,cb){$(id).querySelectorAll('[data-sx]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();$(id).querySelectorAll('[data-sx]').forEach(x=>x.setAttribute('aria-pressed',x===b));cb&&cb(b.dataset.sx)})}
+const sexoDe=id=>{const b=$(id).querySelector('[aria-pressed="true"]');return b?b.dataset.sx:''};
 const FN=()=>(S.cfg&&S.cfg.filho)||'Craque';
 const LIB={soma:1,troco:3,mult:4,div:7,metade:8,mult2:10,pct:12,juros:14,duas:16};
 const HAB={soma:'Somar',troco:'Troco (subtrair)',mult:'Multiplicar',mult2:'Multiplicar',div:'Dividir',metade:'Metade e porcentagem',pct:'Metade e porcentagem',juros:'Juros',duas:'Contas de duas etapas'};
@@ -472,7 +477,7 @@ function virouSemana(){
 }
 function render(){
  aniversario();const vw=virouSemana();if(vw)setTimeout(()=>semana(vw),400);
- const t=T[S.tema];document.body.dataset.t=S.tema;const nm=t.nome.replace('Nicolas',FN());$('titulo').textContent=nm;document.title=nm;
+ const t=T[S.tema];document.body.dataset.t=S.tema;const nm=t.nome.replace('do Nicolas',(menina()?'da ':'do ')+FN());$('titulo').textContent=nm;document.title=nm;
  $('temas').innerHTML=Object.keys(T).map(k=>`<button data-tema="${k}" aria-label="Tema ${k}" aria-pressed="${S.tema===k}">${spr(k,k==='espaco'?'arr':'med')}</button>`).join('');
  $('scene').innerHTML=scene(S.tema,S.inv);
  $('hMoedas').textContent=fmt(S.moedas);$('hInv').textContent=fmt(totInv());$('hInvL').textContent=t.plantado;$('hDia').textContent=S.dia;
@@ -627,6 +632,7 @@ function painel(){
  <label>Celular</label><input id="cC" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 91234-5678" value="${esc(S.cfg.cel)}">
  <label>CPF</label><input id="cP" inputmode="numeric" placeholder="000.000.000-00" value="${esc(S.cfg.cpf)}">
  <label>Nome do filho(a)</label><input id="cF" autocapitalize="words" autocorrect="off" spellcheck="false" value="${esc(S.cfg.filho)}">
+ ${SEXO('cS',S.cfg.sexo||'m')}
  <label>Data de aniversário do filho(a)</label><input id="cN" type="date" max="${hoje()}" value="${esc(S.cfg.nasc||'')}"><p class="muted" style="margin:2px 0 0">${S.cfg.nasc?'Idade: '+idadeDe(S.cfg.nasc)+' anos':''}</p>
  <p class="muted" id="cErr">As mudanças são salvas sozinhas.</p><button class="big" id="cSave">Salvar cadastro</button></div>
  <div class="sec"><h3>Conta do responsável</h3>${typeof login==='function'?(sessao?`<p class="muted">Conectado como ${esc(sessao.user.email)}. O jogo aparece igual em todos os celulares.</p><button class="ghost" id="pSair">Sair da conta</button>`:`<p class="muted">Entre com seu email e senha para o jogo aparecer igual em todos os celulares.</p><button class="big" id="pEntrar">Entrar</button>`):'<p class="muted">O jogo sincroniza pela sua conta do Claude.</p>'}</div>
@@ -648,9 +654,10 @@ function painel(){
   if(em&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){$('cErr').textContent='Email inválido.';return false}
   if($('cC').value&&so($('cC').value).length<10){$('cErr').textContent='Celular incompleto. Coloque o DDD.';return false}
   if(nasc&&nasc>hoje()){$('cErr').textContent='A data de aniversário não pode ser no futuro.';return false}
-  const novo={resp:$('cR').value.trim().slice(0,60),email:em.slice(0,80),cel:$('cC').value.trim(),cpf,filho:$('cF').value.trim().slice(0,30),nasc,respNasc:$('cRN').value,idade:nasc?idadeDe(nasc):S.cfg.idade};
+  const novo={resp:$('cR').value.trim().slice(0,60),email:em.slice(0,80),cel:$('cC').value.trim(),cpf,filho:$('cF').value.trim().slice(0,30),sexo:sexoDe('cS')||'m',nasc,respNasc:$('cRN').value,idade:nasc?idadeDe(nasc):S.cfg.idade};
   if(JSON.stringify(novo)===JSON.stringify(S.cfg)){if(!quieto)toast('Cadastro salvo!');return true}
   S.cfg=novo;$('cErr').textContent='Salvo!';salvar();render();if(!quieto)toast('Cadastro salvo!');return true};
+ ligaSexo('cS',()=>salvarCad(true));
  ['cR','cRN','cE','cC','cP','cF','cN'].forEach(id=>$(id).addEventListener('change',()=>salvarCad(true)));
  $('cSave').onclick=()=>salvarCad(false);
  $('pX').onclick=()=>{if(salvarCad(true)!==false){rascunho=null;fechar()}};
@@ -879,7 +886,7 @@ function carregarLocal(){
  let l=null;try{l=localStorage.getItem(lsKey());if(!l&&ehDono())l=localStorage.getItem('pomarNicolas.v2')}catch(e){}
  S=Object.assign(NOVO(),l?JSON.parse(l):{});
  const md=(sessao&&sessao.user.user_metadata)||{};
- if(!l){S.atualizado=0;S.cfg=Object.assign({},S.cfg||{},{resp:md.resp||'',email:sessao?sessao.user.email:'',cel:md.cel||'',cpf:md.cpf||'',respNasc:md.respNasc||'',filho:md.filho||'',nasc:md.nasc||''})}
+ if(!l){S.atualizado=0;S.cfg=Object.assign({},S.cfg||{},{resp:md.resp||'',email:sessao?sessao.user.email:'',cel:md.cel||'',cpf:md.cpf||'',respNasc:md.respNasc||'',filho:md.filho||'',sexo:md.sexo||'m',nasc:md.nasc||''})}
  migrar();conta=null;
 }
 async function iniciarNuvem(){
@@ -898,7 +905,7 @@ function tlTela(m,msg){
  ${m==='criar'?`<label>Celular</label><input id="suC" type="tel" inputmode="tel" autocomplete="tel" placeholder="(11) 91234-5678">
  <label>Data de nascimento</label><input id="suRN" type="date" max="${hoje()}">
  <label>CPF</label><input id="suP" inputmode="numeric" placeholder="000.000.000-00">
- <h3 style="margin-top:12px">Filho(a)</h3><label>Nome</label><input id="suF" autocapitalize="words" autocorrect="off" spellcheck="false">
+ <h3 style="margin-top:12px">Filho(a)</h3>${SEXO('suS','')}<label>Nome</label><input id="suF" autocapitalize="words" autocorrect="off" spellcheck="false">
  <label>Data de nascimento</label><input id="suN" type="date" max="${hoje()}">
  <h3 style="margin-top:12px">Senha</h3>`:''}
  ${m!=='esqueci'?`<label>Senha</label><input id="tlS" type="password" autocomplete="${m==='entrar'?'current-password':'new-password'}" ${m==='criar'?'placeholder="Pelo menos 6 caracteres"':''}>`:''}
@@ -906,14 +913,15 @@ function tlTela(m,msg){
  <p class="muted" id="tlM">${esc(msg||'')}</p><button class="big" style="width:100%">${T2[2]}</button></form>
  <div class="row" style="justify-content:center;margin-top:10px">${m==='entrar'?`<button class="ghost" data-tl="criar">Criar conta</button><button class="ghost" data-tl="esqueci">Esqueci a senha</button>`:m==='nova'?'':`<button class="ghost" data-tl="entrar">Voltar para entrar</button>`}</div>`;
  $('tlBox').querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>tlTela(b.dataset.tl));
- if(m==='criar'){$('suP').oninput=e=>{e.target.value=mCPF(e.target.value)};$('suC').oninput=e=>{e.target.value=mCel(e.target.value)}}
+ if(m==='criar'){ligaSexo('suS');$('suP').oninput=e=>{e.target.value=mCPF(e.target.value)};$('suC').oninput=e=>{e.target.value=mCel(e.target.value)}}
  if(m!=='entrar')$('tl').scrollTop=0;
  $('tlF').onsubmit=async e=>{e.preventDefault();const M=$('tlM'),email=$('tlE')?$('tlE').value.trim().toLowerCase():'',pw=$('tlS')?$('tlS').value:'';
   const volta=location.origin+location.pathname;
   if((m==='criar'||m==='nova')&&(pw.length<6||pw!==$('tlS2').value)){M.textContent=pw.length<6?'A senha precisa ter pelo menos 6 caracteres.':'As duas senhas não são iguais.';return}
   if(m!=='nova'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){M.textContent='Digite um email válido.';return}
   let meta=null;
-  if(m==='criar'){const v=id=>$(id).value.trim();meta={resp:v('suR').slice(0,60),cel:v('suC'),respNasc:v('suRN'),cpf:v('suP'),filho:v('suF').slice(0,30),nasc:v('suN')};
+  if(m==='criar'){const v=id=>$(id).value.trim();meta={resp:v('suR').slice(0,60),cel:v('suC'),respNasc:v('suRN'),cpf:v('suP'),filho:v('suF').slice(0,30),nasc:v('suN'),sexo:sexoDe('suS')};
+   if(!meta.sexo){M.textContent='Escolha se é menino ou menina.';return}
    const falta=[['resp','o nome completo'],['cel','o celular'],['respNasc','a sua data de nascimento'],['cpf','o CPF'],['filho','o nome do filho(a)'],['nasc','a data de nascimento do filho(a)']].find(([k])=>!meta[k]);
    if(falta){M.textContent='Falta preencher '+falta[1]+'.';return}
    if(!cpfValido(meta.cpf)){M.textContent='CPF inválido. Confira os números.';return}

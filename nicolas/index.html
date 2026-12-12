@@ -536,8 +536,8 @@ function vCofre(){
  h+=`<div class="card"><h2>Minha meta: ${esc(m.nome)}</h2><p class="muted">Custa ${fmt(m.preco)} moedas. No cofrinho: <b>${fmt(S.cofre)}</b></p><div class="bar"><i style="width:${pc}%"></i></div>
  <p class="muted">${pc>=100?'Você conseguiu juntar! Pode conquistar a meta.':`Faltam ${fmt(m.preco-S.cofre)} moedas.`}</p>
  <div class="chips">${[5,10,20,50].map(v=>`<button data-guardar="${v}" ${v>S.moedas?'disabled':''}>Guardar ${v}</button>`).join('')}</div>
- <div class="row" style="margin-top:6px">${pc>=100?`<button class="big" data-act="sonho">Conquistar!</button>`:''}<button class="ghost" data-act="tirar">Tirar do cofrinho</button><button class="ghost" data-act="mudaSonho">Mudar meta (responsável)</button></div></div>`}
- else h+=`<div class="card"><h2>Todas as metas conquistadas!</h2><p class="muted">Peça ao responsável para criar uma meta nova.</p><button class="ghost" data-act="mudaSonho">Criar meta (responsável)</button></div>`;
+ <div class="row" style="margin-top:6px">${pc>=100?`<button class="big" data-act="sonho">Conquistar!</button>`:''}<button class="ghost" data-act="tirar">Tirar do cofrinho</button></div></div>`}
+ else h+=`<div class="card"><h2>Todas as metas conquistadas!</h2><p class="muted">Peça ao responsável para criar uma meta nova.</p></div>`;
  const prox=S.metas.filter(x=>!x.feita).slice(1),feitas=S.metas.filter(x=>x.feita);
  if(prox.length||feitas.length)h+=`<div class="card"><h2>Minhas metas</h2>${feitas.map(x=>`<div class="mov"><span>✔ ${esc(x.nome)}</span><b class="up">conquistada ${esc(dm(x.feita))}</b></div>`).join('')}${prox.map((x,i)=>`<div class="mov"><span>${i+2}. ${esc(x.nome)}</span><b>${fmt(x.preco)} moedas</b></div>`).join('')}</div>`;
  h+=`<div class="card"><h2>Loja</h2><p class="muted">Gastar também faz parte. Só escolha bem!</p><div class="shop">${t.loja2.map(([k,n,p])=>{const tem=S.coisas[S.tema+'_'+k];return `<button class="${tem?'own':''}" data-comprar="${k}" ${tem||p>S.moedas?'disabled':''}>${item(S.tema,k)}<span>${n}</span><span class="muted">${tem?'Já é seu':p+' moedas'}</span></button>`}).join('')}</div></div>`;
@@ -595,7 +595,7 @@ function perfil(){
  <div class="mov"><span>Responsável</span><b>${esc(S.cfg.resp||'não preenchido')}</b></div>
  <div class="mov"><span>Conta</span><b>${temConta?(sessao?esc(sessao.user.email):'não conectada'):'conta do Claude'}</b></div>
  <p class="muted">${temConta?(sessao?'O jogo está sincronizado entre os celulares.':'O jogo está salvo só neste celular.'):'O jogo sincroniza pela sua conta do Claude.'}</p>
- <div class="row" style="margin-top:8px"><button class="big" id="pfResp">Área do responsável</button>${temConta?(sessao?'<button class="ghost" id="pfSair">Sair</button>':'<button class="ghost" id="pfEntrar">Entrar</button>'):''}</div>
+ <div class="row" style="margin-top:8px"><button class="big" id="pfResp">Configurações e metas</button>${temConta?(sessao?'<button class="ghost" id="pfSair">Sair</button>':'<button class="ghost" id="pfEntrar">Entrar</button>'):''}</div>
  <button class="ghost" id="pfX" style="width:100%;margin-top:10px">Fechar</button>`);
  $('pfX').onclick=fechar;$('pfResp').onclick=()=>pedirPin(painel);
  if($('pfEntrar'))$('pfEntrar').onclick=()=>{fechar();login()};

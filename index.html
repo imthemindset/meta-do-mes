@@ -145,9 +145,7 @@ $('#flogin').addEventListener('submit',async e=>{
   $('#lmsg').textContent='Entrando…';
   const{error}=await sb.auth.signInWithPassword({email,password:$('#lsenha').value});
   if(error){$('#lmsg').textContent=/invalid/i.test(error.message)?'Email ou senha incorretos.':'Erro: '+error.message;return}
-  $('#lmsg').textContent='';iniciar();
-});
-  $('#lmsg').textContent=error?'Erro: '+error.message:'Pronto! Abra o link que chegou no seu email neste aparelho.';
+  $('#lmsg').textContent='';
 });
 sb&&sb.auth.onAuthStateChange(ev=>{if(ev==='SIGNED_IN'&&!pronto)iniciar()});
 iniciar();

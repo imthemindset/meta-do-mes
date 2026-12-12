@@ -182,12 +182,7 @@ input{font:inherit;font-size:18px;width:100%;padding:10px 12px;border-radius:12p
  <div class="pad" id="mgPad"></div></div>
 </div>
 <div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
-<div class="tl" id="tl"><div>
- <h2 id="tlT">Entrar</h2><p class="muted">Área do responsável. Use o mesmo email e senha do app Meta do mês.</p>
- <form id="tlF"><label>Email</label><input id="tlE" type="email" autocomplete="username"><label>Senha</label><input id="tlS" type="password" autocomplete="current-password">
- <p class="muted" id="tlM"></p><button class="big" style="width:100%">Entrar</button></form>
- <button class="ghost" id="tlSem" style="width:100%;margin-top:10px">Jogar sem entrar (salva só neste celular)</button>
-</div></div>
+<div class="tl" id="tl"><div id="tlBox"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -866,19 +861,41 @@ async function puxar(){
 async function iniciarNuvem(){
  if(!db)return;
  const{data}=await db.auth.getSession();sessao=data&&data.session;render();
- if(sessao)puxar();else{let sem=null;try{sem=localStorage.getItem('pomarSemConta')}catch(e){}if(sem!=='1')login()}
+ if(sessao)puxar();else if(!$('tl').classList.contains('on'))login()
 }
-function login(){
- if(!db){toast('Sem conexão com a nuvem');return}
- $('tlE').value=S.cfg.email||C.ALLOWED_EMAIL||'';$('tlS').value='';$('tlM').textContent='';$('tl').classList.add('on');
+let tlModo='entrar';
+function login(){if(!db){toast('Sem conexão com a nuvem');return}tlTela('entrar');$('tl').classList.add('on')}
+function tlTela(m,msg){
+ tlModo=m;const em=esc(($('tlE')&&$('tlE').value)||S.cfg.email||C.ALLOWED_EMAIL||'');
+ const T2={entrar:['Entrar','Entre com seu email e senha de responsável.','Entrar'],criar:['Criar conta','Crie a senha do responsável. Use pelo menos 6 caracteres.','Criar conta'],esqueci:['Esqueci a senha','Mandamos um link para o seu email para criar uma senha nova.','Enviar link'],nova:['Nova senha','Digite a senha nova do responsável.','Salvar senha']}[m];
+ $('tlBox').innerHTML=`<h2>${T2[0]}</h2><p class="muted">${T2[1]}</p><form id="tlF">
+ ${m!=='nova'?`<label>Email</label><input id="tlE" type="email" autocomplete="username" value="${em}">`:''}
+ ${m!=='esqueci'?`<label>Senha</label><input id="tlS" type="password" autocomplete="${m==='entrar'?'current-password':'new-password'}">`:''}
+ ${m==='criar'||m==='nova'?`<label>Repita a senha</label><input id="tlS2" type="password" autocomplete="new-password">`:''}
+ <p class="muted" id="tlM">${esc(msg||'')}</p><button class="big" style="width:100%">${T2[2]}</button></form>
+ <div class="row" style="justify-content:center;margin-top:10px">${m==='entrar'?`<button class="ghost" data-tl="criar">Criar conta</button><button class="ghost" data-tl="esqueci">Esqueci a senha</button>`:m==='nova'?'':`<button class="ghost" data-tl="entrar">Voltar para entrar</button>`}</div>`;
+ $('tlBox').querySelectorAll('[data-tl]').forEach(b=>b.onclick=()=>tlTela(b.dataset.tl));
+ $('tlF').onsubmit=async e=>{e.preventDefault();const M=$('tlM'),email=$('tlE')?$('tlE').value.trim().toLowerCase():'',pw=$('tlS')?$('tlS').value:'';
+  const volta=location.origin+location.pathname;
+  if((m==='criar'||m==='nova')&&(pw.length<6||pw!==$('tlS2').value)){M.textContent=pw.length<6?'A senha precisa ter pelo menos 6 caracteres.':'As duas senhas não são iguais.';return}
+  if(m!=='nova'&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){M.textContent='Digite um email válido.';return}
+  M.textContent='Aguarde…';
+  if(m==='entrar'){const{data,error}=await db.auth.signInWithPassword({email,password:pw});
+   if(error){M.textContent=/confirm/i.test(error.message)?'Falta confirmar o email: abra o link que chegou no seu email e tente de novo.':/invalid/i.test(error.message)?'Email ou senha incorretos. Se ainda não tem senha, toque em Criar conta.':'Erro: '+error.message;return}
+   entrou(data.session);return}
+  if(m==='criar'){const{data,error}=await db.auth.signUp({email,password:pw,options:{emailRedirectTo:volta}});
+   if(error){M.textContent=/registered|exists/i.test(error.message)?'Esse email já tem conta. Toque em Esqueci a senha.':'Erro: '+error.message;return}
+   if(data.session){entrou(data.session);return}
+   tlTela('entrar','Conta criada! Abra o email de confirmação que enviamos, toque no link e depois entre aqui com a senha nova.');return}
+  if(m==='esqueci'){const{error}=await db.auth.resetPasswordForEmail(email,{redirectTo:volta});
+   M.textContent=error?'Erro: '+error.message:'Pronto! Abra o link no seu email neste celular para criar a senha nova.';return}
+  if(m==='nova'){const{data,error}=await db.auth.updateUser({password:pw});if(error){M.textContent='Erro: '+error.message;return}
+   const{data:d2}=await db.auth.getSession();entrou(d2&&d2.session);toast('Senha nova salva!')}
+ };
 }
-$('tlSem').onclick=()=>{try{localStorage.setItem('pomarSemConta','1')}catch(e){}$('tl').classList.remove('on')};
-$('tlF').onsubmit=async e=>{e.preventDefault();$('tlM').textContent='Entrando…';
- const{data,error}=await db.auth.signInWithPassword({email:$('tlE').value.trim().toLowerCase(),password:$('tlS').value});
- if(error){$('tlM').textContent=/invalid/i.test(error.message)?'Email ou senha incorretos.':'Erro: '+error.message;return}
- try{localStorage.removeItem('pomarSemConta')}catch(e){}
- sessao=data.session;carregado=false;$('tl').classList.remove('on');render();puxar();toast('Pronto! Agora sincroniza entre celulares.')};
-async function sair(){try{await db.auth.signOut()}catch(e){}sessao=null;carregado=false;paiAte=0;try{localStorage.removeItem('pomarSemConta')}catch(e){}render();login()}
+function entrou(se){sessao=se;carregado=false;$('tl').classList.remove('on');history.replaceState(null,'',location.pathname);render();puxar();toast('Pronto! Agora sincroniza entre celulares.')}
+db&&db.auth.onAuthStateChange((ev,se)=>{if(ev==='PASSWORD_RECOVERY'){$('tl').classList.add('on');tlTela('nova')}else if(ev==='SIGNED_IN'&&se&&!sessao&&tlModo!=='nova'){entrou(se)}});
+async function sair(){try{await db.auth.signOut()}catch(e){}sessao=null;carregado=false;paiAte=0;render();login()}
 setInterval(puxar,20000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)puxar()});
 iniciarNuvem();
